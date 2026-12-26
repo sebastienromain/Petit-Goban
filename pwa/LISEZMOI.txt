@@ -1,0 +1,24 @@
+Petit Goban, version installable (PWA)
+
+1. Mets tout le contenu de ce dossier sur un hébergement en HTTPS (un sous-dossier convient).
+2. Android : ouvre l'adresse dans Chrome, puis touche « Installer » en haut de la page.
+   iPhone, iPad : ouvre-la dans Safari, touche Partager, puis « Sur l'écran d'accueil ».
+3. L'application marche ensuite sans connexion. Une mise à jour ne télécharge que les fichiers qui ont changé.
+
+Ouvrir index.html directement depuis le téléphone ne suffit pas : l'installation exige une adresse HTTPS.
+La progression reste dans l'appareil. Les questions libres à Claude n'existent que dans la page claude.ai.
+
+Immersion : onglet Jouer, « Immersion ». Plus un bouton à l'écran : touche le goban pour jouer, touche deux fois ton bol pour passer,
+glisse pour regarder autour de toi. Le menu s'ouvre d'un appui long à côté du goban, ou avec Échap.
+
+Partie à distance : onglet Jouer, « À distance ». Chacun ouvre l'application sur son appareil ; un lien ou un code relie les deux
+joueurs, et ceux qui arrivent ensuite regardent. Les coups passent, chiffrés, par des relais publics gratuits (EMQX, HiveMQ,
+Mosquitto) : il faut du réseau, et ces relais ne garantissent pas leur service. La partie est aussi gardée sur chaque appareil.
+
+Le sensei et le Maître utilisent un réseau de neurones de KataGo, de David J Wu (lightvector) : g170e-b10c128, domaine public CC0,
+dans le fichier cerveau.js (4 Mo). Tout se calcule sur l'appareil. https://github.com/lightvector/KataGo
+
+Crédits et licences complets (KataGo, musique, estampe, three.js, polices) : LICENCES.txt, à garder avec l'application.
+
+Météo du lieu : à activer dans Réglages, « Temps au jardin ». La position (arrondie à 10 km environ) ou la ville choisie n'est envoyée
+qu'à Open-Meteo, service gratuit pour un usage non commercial. Sans réseau, le jardin suit la saison.

@@ -1,0 +1,41 @@
+# Petit Goban
+
+Apprendre le go, du 5 × 5 au 19 × 19 : leçons, exercices, parties guidées par un sensei, sur un goban en 3D. Version adulte et version enfant. Tout fonctionne sans connexion une fois l'application installée.
+
+![Une partie avec le sensei](pwa/captures/large.jpg)
+
+## Installer sur un téléphone
+
+L'adresse de l'application est affichée dans **Settings, Pages** du dépôt, une fois la mise en ligne faite.
+
+- **Android** : ouvrir l'adresse dans Chrome, puis toucher « Installer » en haut de la page.
+- **iPhone, iPad** : ouvrir l'adresse dans Safari, toucher Partager, puis « Sur l'écran d'accueil ».
+- **Ordinateur** : bouton « Installer » dans Chrome ou Edge, « Ajouter au Dock » dans Safari.
+
+La progression est gardée dans l'appareil, pour cette adresse. Changer d'adresse, c'est repartir de zéro.
+
+## Mettre en ligne
+
+**GitHub Pages** : dans Settings, Pages, choisir la source « GitHub Actions » (une seule fois). Chaque changement de `main` est ensuite vérifié, assemblé et mis en ligne.
+
+**Ailleurs (Cloudflare, Netlify…)** : `python3 pwa/build.py` crée le dossier `petit-goban-pwa` et son zip, à déposer tels quels sur un hébergement en HTTPS. Un sous-dossier convient.
+
+## Le code
+
+Pas de compilation ni de dépendance à installer : du JavaScript, du CSS et three.js.
+
+| Fichiers | Rôle |
+| --- | --- |
+| `app.js` | écrans, leçons, parties |
+| `scene.js`, `photo.js`, `lumiere.js` | goban, pierres, rendu photographique |
+| `jardin.js`, `piece.js`, `paysage.js`, `ciel.js`, `heure.js`, `meteo.js` | salle, jardin, mont Fuji, vrai ciel étoilé, heure et météo du lieu |
+| `engine.js`, `cerveau.js`, `cerveau-lien.js`, `maitre.js` | règles, réseau de KataGo, adversaires |
+| `sensei.js`, `coach.js`, `parole.js`, `lexique.js` | explications du sensei |
+| `duel.js`, `reseau.js` | parties à deux, sur place ou à distance |
+| `pwa/` | application installable : manifeste, hors connexion, invitation à installer |
+
+Vérifications : `node test.js`, `node test-capture.js`, `node test-duel.js`.
+
+## Crédits
+
+Réseau de neurones de [KataGo](https://github.com/lightvector/KataGo), de David J Wu (lightvector). Musique, estampe, polices, étoiles et bibliothèques : voir [LICENCES.txt](LICENCES.txt).
