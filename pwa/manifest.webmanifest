@@ -1,0 +1,96 @@
+{
+ "name": "Petit Goban : apprendre le go",
+ "short_name": "Petit Goban",
+ "description": "Apprendre le go : leçons, exercices et parties avec un sensei",
+ "lang": "fr",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#212426",
+ "theme_color": "#212426",
+ "categories": [
+  "games",
+  "education"
+ ],
+ "launch_handler": {
+  "client_mode": "navigate-existing"
+ },
+ "icons": [
+  {
+   "src": "icons/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/mono.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "monochrome"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "captures/partie.jpg",
+   "sizes": "1080x2160",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Une partie avec le sensei"
+  },
+  {
+   "src": "captures/lecons.jpg",
+   "sizes": "1080x2160",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Les leçons, du 5 × 5 au 19 × 19"
+  },
+  {
+   "src": "captures/jardin.jpg",
+   "sizes": "1080x2160",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Le goban devant le jardin, à la nuit tombée"
+  },
+  {
+   "src": "captures/large.jpg",
+   "sizes": "1920x1080",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Un coup expliqué par le sensei"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Jouer",
+   "url": "./#jouer",
+   "icons": [
+    {
+     "src": "icons/192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "S’entraîner",
+   "url": "./#entrainement",
+   "icons": [
+    {
+     "src": "icons/192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
