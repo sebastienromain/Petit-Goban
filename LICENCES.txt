@@ -1,0 +1,50 @@
+PETIT GOBAN : CRÉDITS ET LICENCES
+
+1. KataGo : le sensei et l'adversaire « Maître »
+Petit Goban n'est ni affilié à KataGo ni approuvé par ses auteurs.
+
+Réseau de neurones : g170e-b10c128-s1141046784-d204142634, issu de l'entraînement « g170 » (2020) de David J Wu
+(« lightvector »), avec les moyens de calcul de Jane Street. Il est versé au domaine public par ses auteurs sous CC0 1.0.
+Modification : poids réduits à 8 bits.
+https://katagoarchive.org/g170/ et https://creativecommons.org/publicdomain/zero/1.0/
+Article : David J. Wu, « Accelerating Self-Play Learning in Go », https://arxiv.org/abs/1902.10565
+
+Programme : le moteur qui fait tourner ce réseau (moteur/goban.c) a été écrit pour Petit Goban. L'architecture du réseau
+et le format de ses entrées suivent le code source de KataGo, https://github.com/lightvector/KataGo,
+distribué sous la licence suivante :
+
+Copyright 2025 David J Wu ("lightvector") and/or other authors of the content in this repository.
+(See 'CONTRIBUTORS' file for a list of authors as well as other indirect contributors).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+2. Musique « Jardin sous la neige »
+Composée pour Petit Goban. Instruments échantillonnés :
+- cithare (dan tranh), harpe et clochettes : Versilian Community Sample Library, CC0, https://github.com/sgossner/VCSL
+- shakuhachi : « Shakuhachi-flute-440Hz », Wikimedia Commons, CC0,
+  https://commons.wikimedia.org/wiki/File:Shakuhachi-flute-440Hz.ogg
+
+3. Estampe de l'alcôve
+Utagawa Kuniyoshi, « Goban Tadanobu », avant 1861. Library of Congress, Prints and Photographs Division,
+LC-DIG-jpd-02998, https://www.loc.gov/pictures/item/2022631084/ (aucune restriction de publication connue).
+
+4. Affichage
+three.js r159, Copyright 2010-2023 Three.js Authors, licence MIT, https://threejs.org
+Polices Zen Kaku Gothic New, Nunito et Fredoka : SIL Open Font License 1.1, https://openfontlicense.org
+
+5. Météo du lieu (facultative)
+Données : Open-Meteo.com, https://open-meteo.com, licence Creative Commons Attribution 4.0 (CC BY 4.0),
+traduites par l'application en lumière, pluie, neige et vent.

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petit Goban</title>
+<meta name="claude:search" content="Petit Goban est une école du jeu de go en français, avec un goban et des pierres réalistes en 3D, en version enfant (guidée par un panda) ou adulte. Le parcours va du goban 5 × 5 au 19 × 19 : une page sur l’histoire et la philosophie du go, des leçons pas à pas, des exercices et des parties guidées. Un sensei appuyé sur un réseau de neurones raconte chaque coup en langage courant : intention adverse, dangers, plan, coups possibles et suite probable. On peut aussi jouer librement contre cinq adversaires, du débutant au Maître, à deux sur le même écran, ou à distance avec des spectateurs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-goban" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/><circle cx="9" cy="9" r="3" fill="currentColor"/><circle cx="15" cy="15" r="3" fill="currentColor"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+<symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM9.5 9a2.5 2.5 0 1 1 2.5 2.6v.6M12 14.2v.1"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-pass" viewBox="0 0 24 24"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h13l-3 4 3 4H5"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM13 3v7H8v11"/></symbol>
+<symbol id="i-plein" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.5 8-4.500M12 12v9"/></symbol>
+<symbol id="i-vox" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></symbol>
+<symbol id="i-nonote" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M3 3l18 18"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9.500l5 5M21.5 9.500l-5 5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.5 4.500L19 7.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2.400l2.9 6 6.6.9-4.8 4.6 1.2 6.500L12 17.300l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></symbol>
+<symbol id="panda" viewBox="0 0 100 100"><g stroke="#16181a" stroke-width="2" stroke-linejoin="round"><circle cx="22" cy="24" r="12" fill="#1d2022"/><circle cx="78" cy="24" r="12" fill="#1d2022"/><path d="M14 100c0-18 15-27 36-27s36 9 36 27z" fill="#1d2022"/><path d="M50 12c24 0 38 15 38 35S72 80 50 80 12 67 12 47s14-35 38-35z" fill="#fffdf6"/><path d="M27 77c14 8 32 8 46 0l3 9c-16 8-36 8-52 0z" fill="#e0452a"/><path d="M62 84l9 14-13-3z" fill="#e0452a"/></g><ellipse cx="33" cy="47" rx="10" ry="12.5" transform="rotate(24 33 47)" fill="#1d2022"/><ellipse cx="67" cy="47" rx="10" ry="12.5" transform="rotate(-24 67 47)" fill="#1d2022"/><ellipse cx="50" cy="57.5" rx="5" ry="3.6" fill="#1d2022"/><circle cx="22" cy="62" r="5" fill="#ff9d8a" opacity=".55"/><circle cx="78" cy="62" r="5" fill="#ff9d8a" opacity=".55"/></symbol>
+</defs></svg>
+
+<div id="home">
+ <header><div class="in"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="17" r="12" fill="#1d2022" stroke="#8b9094" stroke-width="1"/><circle cx="26" cy="24" r="12" fill="#fffdf6" stroke="#1d2022" stroke-width="1.5"/></svg><h1 id="brand">Petit Goban</h1><nav class="tabs" role="tablist" aria-label="Sections"></nav><button class="ib mz" data-act="mus"></button><button id="who" class="who" aria-label="Joueur et réglages"></button></div></header>
+ <main id="view"><p class="wait">Chargement du goban…</p></main>
+ <nav class="tabs bot" role="tablist" aria-label="Sections"></nav>
+</div>
+
+<div id="player" hidden>
+ <div class="ptop"><button class="ib" data-act="quit" aria-label="Quitter">×</button><div class="pmid"><div class="pt"><span id="ptag"></span><span id="pnum"></span></div><div class="pbar"><i id="pbar"></i></div></div><button class="ib imb" data-act="imm" aria-label="Mode immersif : plein écran, sans boutons ni conseils"><svg class="ico"><use href="#i-plein"/></svg></button><button class="ib" data-act="view" aria-label="Changer l’angle de vue"><svg class="ico"><use href="#i-cube"/></svg></button><button class="ib mz" data-act="mus"></button><button class="ib" data-act="vox" id="vox"></button></div>
+ <div class="stage" id="pstage"><p id="tip">Glisse pour tourner le goban, pince pour zoomer</p><button class="btn" id="estb" data-act="estampe" hidden>L’histoire de l’estampe</button><p id="souffle" aria-live="polite"></p><button class="btn imk" data-act="immenu">Ouvrir le menu de la partie</button><div id="imx" hidden></div></div>
+ <section class="side"><div class="talk" id="talk" aria-live="polite"></div><div class="foot" id="foot"></div></section>
+</div>
+<div id="lex" hidden></div>
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Panneau"></div></div>
+<canvas id="cv" aria-label="Goban en 3D"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="engine.js"></script>
+<script src="diagram.js"></script>
+<script src="problems.js"></script>
+<script src="lessons.js"></script>
+<script src="valeur.js"></script>
+<script src="liens.js"></script>
+<script src="voie.js"></script>
+<script src="esprit.js"></script>
+<script src="lexique.js"></script>
+<script src="coach.js"></script>
+<script src="parole.js"></script>
+<script src="sensei.js"></script>
+<script src="maitre.js"></script>
+<script src="cerveau-lien.js"></script>
+<script src="musique.js"></script>
+<script src="duel.js"></script>
+<script src="reseau.js"></script>
+<script src="meteo.js"></script>
+<script src="grue.js"></script>
+<script src="paysage.js"></script>
+<script src="heure.js"></script>
+<script src="jardin.js"></script>
+<script src="lumiere.js"></script>
+<script src="piece.js"></script>
+<script src="photo.js"></script>
+<script src="poussiere.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
