@@ -33,9 +33,9 @@ class Heure{
 vec3 teinte(vec3 p){vec3 c=${k};if(uLa>.01){float s=0.;for(int i=0;i<${n};i++){vec3 d=(p-uLx[i].xyz)/uLx[i].w;float q=1.+dot(d,d);s+=1./(q*q);}s=min(s,.72);c+=uLa*s*vec3(1.35,.78,.36);}return c;}
 `;
  /* les feuilles : ombre du ciel, soleil filtré par les autres feuilles, et la lumière qui les traverse à contre-jour */
- static feuille=t=>`uniform sampler2D uSm;uniform mat4 uSv;uniform vec3 uSoL;uniform float uSe;
+ static feuille=(t,loin)=>`uniform sampler2D uSm;uniform mat4 uSv;uniform vec3 uSoL;uniform float uSe;
 float soleil4(vec3 p){vec3 q=(uSv*vec4(p,1.)).xyz*.5+.5;if(q.x<.005||q.x>.995||q.y<.005||q.y>.995)return 1.;float s=0.,z=q.z-.0013;for(int i=0;i<4;i++){float a=float(i)*2.39996+p.x*3.,r=sqrt(float(i)+.5)*.0010;s+=step(z,texture2D(uSm,q.xy+vec2(cos(a),sin(a))*r).r);}return s*.25;}
-vec3 feuillage(vec3 c,vec3 p){float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l)*vec3(1.04,1.,.86),c,.80);float o=max(.46,cielVu(p)),s=soleil4(p);vec3 V=normalize(p-cameraPosition);float d=max(0.,dot(V,uSoL)),t=${(+t).toFixed(2)}*(.35+1.5*d*d*d);
+vec3 feuillage(vec3 c,vec3 p){float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l)*vec3(1.04,1.,.86),c,.80);float o=${loin?'1.':'max(.46,cielVu(p))'},s=${loin?'1.':'soleil4(p)'};vec3 V=normalize(p-cameraPosition);float d=max(0.,dot(V,uSoL)),t=${(+t).toFixed(2)}*(.35+1.5*d*d*d);
  vec3 N=normalize(cross(dFdx(p),dFdy(p)));N=normalize(N*-sign(dot(N,V))+vec3((c.g-l)*4.,1.1,0.));float cire=pow(max(0.,dot(N,normalize(uSoL-V))),22.)*s*uSe*o;
  return vec3(1.,.97,.86)*cire*min(.30,l*1.1)+c*(vec3(.40,.47,.54)*(1.65-.65*uSe)*o*o+vec3(.62,.50,.52)*${Math.max(0,t-1).toFixed(2)}*(.5+.5*o)+vec3(1.12,1.02,.84)*uSe*s*(.62*(.4+.6*o)+t*vec3(${t>1.5?'1.05,.84,.86':'.95,1.12,.42'})));}
 `;
@@ -43,8 +43,8 @@ vec3 feuillage(vec3 c,vec3 p){float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l)*vec3
  teinter(m,k){if(m.userData.h||m.isShaderMaterial)return;m.userData.h=1;const u=this.jd.u,n=k==='uPi'?5:6,L=k==='uPi'?u.uLi:u.uLo,F=k==='uDe'?m.userData.feuille:0,dh=k!=='uPi'&&m.fog!==false,av=m.onBeforeCompile,ck=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey():'';
   m.onBeforeCompile=(s,r)=>{av.call(m,s,r);s.uniforms[k]=u[k];s.uniforms.uLa=u.uLa;s.uniforms.uLx=L;if(dh)Object.assign(s.uniforms,this.jd.pay.uS);
    s.vertexShader='varying vec3 vHe;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvHe=transpose(mat3(viewMatrix))*mvPosition.xyz+cameraPosition;');
-   const f=Heure.glsl(k,n);s.fragmentShader='varying vec3 vHe;\n'+(dh?Paysage.ciel:'')+(F?Heure.feuille(F):'')+(/uniform float[^;]*\buLa\b/.test(s.fragmentShader)?f.replace('uniform float uLa;',''):f)+s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,60.);\n'+(F?'gl_FragColor.rgb=feuillage(gl_FragColor.rgb,vHe);':dh?'gl_FragColor.rgb*=mix(vec3(.80,.90,1.06),vec3(1.),cielVu(vHe))*cielVu(vHe);':'')+'gl_FragColor.rgb*=teinte(vHe);')};
-  m.customProgramCacheKey=()=>'h'+k+(F||0)+(dh?1:0)+ck}
+   const f=Heure.glsl(k,n);s.fragmentShader='varying vec3 vHe;\n'+(dh?Paysage.ciel:'')+(F?Heure.feuille(F,m.userData.loin):'')+(/uniform float[^;]*\buLa\b/.test(s.fragmentShader)?f.replace('uniform float uLa;',''):f)+s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,60.);\n'+(F?'gl_FragColor.rgb=feuillage(gl_FragColor.rgb,vHe);':dh?'{float oC=cielVu(vHe);gl_FragColor.rgb*=mix(vec3(.80,.90,1.06),vec3(1.),oC)*oC;}':'')+'gl_FragColor.rgb*=teinte(vHe);')};
+  m.customProgramCacheKey=()=>'h'+k+(F||0)+(m.userData.loin?'l':'')+(dh?1:0)+ck}
  // toutes les matières d'un groupe, sauf celles qui éclairent
  teinterTout(G,dehors){G.traverse(o=>{for(const m of[].concat(o.material||[]))if(!m.userData.lueur)if(dehors)this.teinter(m,m.isMeshStandardMaterial?'uDl':'uDe');else if(!m.isMeshStandardMaterial)this.teinter(m,'uPi')})}
  // mélange deux états
@@ -58,7 +58,7 @@ vec3 feuillage(vec3 c,vec3 p){float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l)*vec3
  regler(m){this.mode=m||'auto';this.maj()}
  // relit l'heure et n'agit que si la lumière a changé
  maj(force){const s=Heure.force[this.mode]||Heure.soleil(),h=Math.round(Math.max(-10,Math.min(17,s.h))*2)/2,k=h+(h>-4&&h<17&&s.ma?'m':'')+(h>-4?'/'+Math.round(s.az*12)+'/'+Math.round(s.h/4):'');/* le ciel tourne : un quart de degré par minute */if(k===this.k&&!force){const a=this.jd.pay.astres;if(a&&a.maj(null,this.mode))this.sc.dirty();return}this.pas=!force&&this.k!=null&&this.md===this.mode&&Math.abs(h-this.hh)<1.1;this.k=k;this.md=this.mode;this.hh=h;const e=this.etat({h,ma:s.ma});if(e.la<.7)e.di=Heure.rayon(s);this.poser(this.voiler(this.saisonner(e)))}
- poser(e){const{sc,jd}=this,u=jd.u,p=jd.pay,V=(x,a)=>x.value.set(a[0],a[1],a[2]);this.e=e;this.nuit=e.la>.5;
+ poser(e){const{sc,jd}=this,u=jd.u,p=jd.pay,V=(x,a)=>x.value.set(a[0],a[1],a[2]);this.e=e;jd.lu=(jd.lu||0)+1;this.nuit=e.la>.5;
   sc.key.color.copy(e.cl);sc.key.intensity=e.ki;sc.key.position.set(...e.di);sc.hem.color.copy(e.hc);sc.hem.groundColor.copy(e.hs);sc.hem.intensity=e.hi;sc.fil.color.copy(e.fc);sc.fil.intensity=e.fi;
   p.uS.uSoL.value.set(...e.di).normalize();p.uS.uSe.value=1-.72*(e.k||0);V(u.uDe,e.de);V(u.uPi,e.pi);V(u.uPa,e.pa);u.uLa.value=Math.max(0,(e.la-.3)/.7);u.uFe.value=e.feu;u.uDi.value.set(-e.di[0]/e.di[1],-e.di[2]/e.di[1]);
   // les matières éclairées du jardin reçoivent aussi la lampe de la pièce : on rend au jardin sa propre lumière
