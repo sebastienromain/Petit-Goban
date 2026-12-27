@@ -31,6 +31,7 @@ Pas de compilation ni de dépendance à installer : du JavaScript, du CSS et thr
 | `jardin.js`, `piece.js`, `paysage.js`, `ciel.js`, `heure.js`, `meteo.js` | salle, jardin, mont Fuji, vrai ciel étoilé, heure et météo du lieu |
 | `engine.js`, `cerveau.js`, `cerveau-lien.js`, `maitre.js` | règles, réseau de KataGo, adversaires |
 | `sensei.js`, `coach.js`, `parole.js`, `lexique.js` | explications du sensei |
+| `livre.js`, `livre/` | le livre « La pierre et le vide » : textes, diagrammes vérifiés, et `node livre/construire.js` pour le réécrire |
 | `duel.js`, `reseau.js` | parties à deux, sur place ou à distance |
 | `pwa/` | application installable : manifeste, hors connexion, invitation à installer |
 
