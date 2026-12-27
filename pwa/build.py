@@ -2,7 +2,7 @@
 import hashlib,json,os,re,shutil,zipfile
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));P=R+'/pwa';D=R+'/petit-goban-pwa'
 shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
-for f in ['style.css','engine.js','diagram.js','problems.js','lessons.js','valeur.js','liens.js','voie.js','esprit.js','lexique.js','coach.js','parole.js','sensei.js','maitre.js','cerveau-lien.js','cerveau.js','musique.js','duel.js','reseau.js','jardin.mp3','estampe.jpg','LICENCES.txt','meteo.js','grue.js','ciel.js','paysage.js','heure.js','jardin.js','lumiere.js','piece.js','photo.js','poussiere.js','scene.js','app.js']:shutil.copy(R+'/'+f,D)
+for f in ['style.css','engine.js','diagram.js','problems.js','lessons.js','valeur.js','liens.js','voie.js','esprit.js','livre.js','livre-couverture.jpg','livre-fin.jpg','lexique.js','coach.js','parole.js','sensei.js','maitre.js','cerveau-lien.js','cerveau.js','musique.js','duel.js','reseau.js','jardin.mp3','estampe.jpg','LICENCES.txt','meteo.js','grue.js','ciel.js','paysage.js','heure.js','jardin.js','lumiere.js','piece.js','photo.js','poussiere.js','scene.js','app.js']:shutil.copy(R+'/'+f,D)
 for f in ['fonts','lib','icons','captures']:shutil.copytree(P+'/'+f,D+'/'+f)
 for f in ['pwa.js','manifest.webmanifest','LISEZMOI.txt','_headers']:shutil.copy(P+'/'+f,D)
 faces=[('Zen Kaku Gothic New','zen',(500,700,900)),('Nunito','nunito',(600,700,800)),('Fredoka','fredoka',(500,600))]

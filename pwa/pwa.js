@@ -53,8 +53,10 @@ if(ios&&!posee()){const im=new Image;im.onload=()=>{const k=devicePixelRatio||1,
 
 // ---- Retour : ferme la leçon ou la partie (elle est sauvegardée) au lieu de quitter l'application ----
 let on=false;const sorti=()=>{if(!joue){joue=true;note({j:1})}setTimeout(maj,300);setTimeout(inviter,900)};
-const etat=()=>{const v=!pl.hidden;if(v===on)return;on=v;if(v)history.pushState({jeu:1},'');else{if(history.state&&history.state.jeu)history.back();sorti()}};new MutationObserver(etat).observe(pl,{attributes:true,attributeFilter:['hidden']});etat(); // une partie coupée peut déjà être rouverte
-addEventListener('popstate',()=>{if(D.querySelector('.inst'))fermer();if(on&&!$('lex').hidden){D.querySelector('[data-act=lexx]').click();history.pushState({jeu:1},'');return}if(on&&!pl.hidden){on=false;D.querySelector('[data-act=quit]').click();sorti()}});
+// une page de lecture ou d'exercices ouverte depuis l'accueil a son propre bouton Retour : la touche du téléphone fait comme lui
+const page=()=>pl.hidden&&D.querySelector('#view .lire .bts .btn,#view .wrap>.btn[data-tab]:first-child');
+const etat=()=>{const v=!pl.hidden||!!page();if(v===on)return;on=v;if(v)history.pushState({jeu:1},'');else{if(history.state&&history.state.jeu)history.back();sorti()}};new MutationObserver(etat).observe(pl,{attributes:true,attributeFilter:['hidden']});new MutationObserver(etat).observe($('view'),{childList:true});etat(); // une partie coupée peut déjà être rouverte
+addEventListener('popstate',()=>{if(D.querySelector('.inst'))fermer();if(on&&!$('lex').hidden){D.querySelector('[data-act=lexx]').click();history.pushState({jeu:1},'');return}const p=on&&page();if(p){p.click();if(page())history.pushState({jeu:1},'');else{on=false;setTimeout(maj,300)}return}if(on&&!pl.hidden){on=false;D.querySelector('[data-act=quit]').click();sorti()}});
 
 // ---- l'écran ne s'éteint pas pendant qu'on réfléchit ----
 let veille=null;const garder=async()=>{try{if(!pl.hidden&&!D.hidden&&navigator.wakeLock){if(!veille||veille.released)veille=await navigator.wakeLock.request('screen')}else if(veille){veille.release();veille=null}}catch(e){}};
