@@ -295,15 +295,21 @@ class Scene3D extends PickBase{
  // le doigt est-il sur un bol, ou sur son couvercle ?
  bol(e){if(!this.bg)return false;const r=this.cv.getBoundingClientRect(),R=this.rb||(this.rb=new THREE.Raycaster);R.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),this.cam);let ok=false;this.tb.updateMatrixWorld();this.tb.traverse(o=>{if(ok||!o.isMesh||o.material!==this.bm)return;ok=R.intersectObject(o,false).length>0});return ok}
  presser(){const A=this.arr;if(!A)return false;const t=performance.now();if(!A.vite){A.vite=1;A.d=Math.min(A.d,t-A.t+320)}return true}
- // devant l'estampe, on n'orbite pas autour du goban : on est assis dans la pièce, et l'on tourne la tête
- tete(dx,dy){const p=this.cam.fov*.01745/Math.max(300,this.h)*1.25;this.vy=(this.vy||0)-dx*p;this.vp=Math.max(-.75,Math.min(.95,(this.vp||0)+dy*p));this.place()}
+ // dans les vues larges (estampe, jardin, immersion), on n'orbite pas autour du goban : on est assis dans la pièce, et l'on tourne la tête.
+ // Le cadrage ne se resserre jamais tout seul, et le regard reste là où on l'a laissé
+ get assise(){return this.vk==='estampe'||this.vk==='jardin'||this.vk==='seance'}
+ // de 0 à 1 : à quel point le regard a quitté le goban
+ get ailleurs(){return this.vk==='jardin'||this.vk==='seance'?Math.min(1,3*(Math.abs(this.vy||0)+Math.abs(this.vp||0))+Math.hypot(this.vx||0,this.vz||0)/15):0}
+ // la vue n'est plus celle d'ouverture
+ get tourne(){return this.vk==='libre'||this.ailleurs>.05||Math.abs(this.zm-1)>.02||this.assise&&this.vk!=='estampe'&&Math.abs(this.az)>.02||this.vk==='estampe'&&!!(this.vy||this.vp||this.vx||this.vz)}
+ tete(dx,dy){const p=this.cam.fov*.01745/Math.max(300,this.h)*1.25,b=this.vk==='estampe'?0:this.pb||0;this.vy=(this.vy||0)-dx*p;this.vp=Math.max(-.75-(b?.45+b:0),Math.min(b?.9-b:.95,(this.vp||0)+dy*p));this.place()}
  // et l'on avance dans la pièce, là où l'on regarde
- pas(av,co){const X=PIECE.x-14,Z=PIECE.z-10,d=this.d1||60,a=this.vy||0,C=Math.cos(a),S=Math.sin(a);this.vx=Math.max(-X+d,Math.min(X+d,(this.vx||0)+av*C-co*S));this.vz=Math.max(-Z,Math.min(Z,(this.vz||0)+av*S+co*C));this.place()}
- orbit(dx,dy){if(this.arr)return;if(this.vk==='estampe')return this.tete(dx,dy);this.vk='libre';this.az-=dx*.0075;this.el=Math.max(.14,Math.min(1.56,this.el+dy*.0065));this.place()}
- twist(t){if(this.arr)return;if(this.vk==='estampe'){this.vy=(this.vy||0)-t;return this.place()}this.vk='libre';this.az+=t;this.place()}
+ pas(av,co){const X=PIECE.x-14,Z=PIECE.z-10,est=this.vk==='estampe',o=est?[-(this.d1||60),0]:this.p0||[0,0],g=new THREE.Vector3(0,0,-1).applyQuaternion(this.cam.quaternion),a=est?this.vy||0:Math.atan2(g.z,g.x),C=Math.cos(a),S=Math.sin(a),b=(v,p,L)=>Math.max(Math.min(0,-L-p),Math.min(Math.max(0,L-p),v));this.vx=b((this.vx||0)+av*C-co*S,o[0],X);this.vz=b((this.vz||0)+av*S+co*C,o[1],Z);this.place()}
+ orbit(dx,dy){if(this.arr)return;if(this.assise)return this.tete(dx,dy);this.vk='libre';this.az-=dx*.0075;this.el=Math.max(.14,Math.min(1.56,this.el+dy*.0065));this.place()}
+ twist(t){if(this.arr)return;if(this.vk==='estampe'){this.vy=(this.vy||0)-t;return this.place()}if(!this.assise)this.vk='libre';this.az+=t;this.place()}
  spin(vx,vy){cancelAnimationFrame(this.sp);if(this.calm.matches||Math.hypot(vx,vy)<1.5)return;const f=()=>{vx*=.92;vy*=.88;this.orbit(vx,vy);if(Math.hypot(vx,vy)>.25)this.sp=requestAnimationFrame(f)};this.sp=requestAnimationFrame(f)}
- zoom(k){if(this.presser())return;if(this.vk==='estampe')return this.pas((1-k)*90,0);this.zm=Math.max(.35,Math.min(1.8,this.zm*k));if(this.zm>=1)this.px=this.pz=0;this.place()}
- pan(dx,dy){if(this.arr)return;if(this.vk==='estampe')return this.pas(dy*.09,-dx*.09);if(this.zm>=1)return;const k=this.dist*.0011*(900/this.cv.clientHeight);const a=-dx*k*.55,b=-dy*k*.55,C=Math.cos(this.az),S=Math.sin(this.az);this.px=Math.max(-this.BW/2,Math.min(this.BW/2,this.px+a*C+b*S));this.pz=Math.max(-this.BH/2,Math.min(this.BH/2,this.pz-a*S+b*C));this.place()}
+ zoom(k){if(this.presser())return;if(this.vk==='estampe'||this.ailleurs>.4)return this.pas((1-k)*90,0);this.zm=Math.max(.35,Math.min(1.8,this.zm*k));if(this.zm>=1)this.px=this.pz=0;this.place()}
+ pan(dx,dy){if(this.arr)return;if(this.vk==='estampe'||this.ailleurs>.4)return this.pas(dy*.09,-dx*.09);if(this.zm>=1)return;const k=this.dist*.0011*(900/this.cv.clientHeight);const a=-dx*k*.55,b=-dy*k*.55,C=Math.cos(this.az),S=Math.sin(this.az);this.px=Math.max(-this.BW/2,Math.min(this.BW/2,this.px+a*C+b*S));this.pz=Math.max(-this.BH/2,Math.min(this.BH/2,this.pz-a*S+b*C));this.place()}
  place(){if(!this.n||!this.w)return;const c=this.cam,V=THREE.Vector3,hero=this.vk==='vitrine',sea=this.vk==='seance',jar=sea||this.vk==='jardin',est=this.vk==='estampe';let tz=0,d=30;this.ty=0;c.fov=sea?(this.w/this.h<1?62:56):jar?52:hero?34:30;const X=this.BW/2,Z=this.BH/2,lv=this.lev,cl=Math.cos(this.el),bas=Math.max(0,Math.min(1,(.86-this.el)/.3)),pts=[[-X,0,-Z],[X,0,-Z],[X,0,Z],[-X,0,Z],...[[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(q=>[[q[0]*X,-(Math.min(this.Tk,1.9)*(1-bas)+this.Tk*bas)*cl,q[1]*Z],[q[0]*(X-.6),-(Math.min(this.Tk,1.9)*(1-bas)+this.HT*bas)*cl,q[1]*(Z-.6)]])].map(p=>new V(p[0],p[1]+lv,p[2]));
   const set=()=>{const ce=Math.cos(this.el);c.position.set(Math.sin(this.az)*(ce*d+tz),Math.sin(this.el)*d+lv,Math.cos(this.az)*(ce*d+tz));c.lookAt(Math.sin(this.az)*tz,this.ty+lv,Math.cos(this.az)*tz);c.updateMatrixWorld();c.updateProjectionMatrix()};
   if(hero){d=this.w/this.h>1.5?37:44;tz=0;this.ty=-this.HT*.36;set();c.setViewOffset(this.w,this.h,this.w/this.h>1.5?-this.w*.2:-this.w*.02,this.w/this.h>1.5?0:-this.h*.12,this.w,this.h)}
@@ -312,7 +318,9 @@ class Scene3D extends PickBase{
    // dès que l'on regarde ailleurs, on se redresse : la pièce et le jardin se découvrent par-dessus le goban
    c.position.set(-d+vx,y,-1.5+vz);c.lookAt(c.position.x+Math.cos(a)*q,y+Math.sin(t),c.position.z+Math.sin(a)*q);c.updateProjectionMatrix()}
   // vue du jardin : le goban en bas de l'image, la baie ouverte au-dessus
-  else if(jar){c.clearViewOffset();for(let k=0;k<16;k++){set();let mx=0,lo=9;for(const p of pts){const q=p.clone().project(c);mx=Math.max(mx,Math.abs(q.x));lo=Math.min(lo,q.y)}d*=Math.max(mx/(sea?(this.w/this.h<1?.97:.62):.80),.6);this.ty+=(lo+(sea?(this.w/this.h<1?.84:.90):.94))*d*.38}this.d1=d;d*=this.zm;set()}
+  else if(jar){c.clearViewOffset();for(let k=0;k<16;k++){set();let mx=0,lo=9;for(const p of pts){const q=p.clone().project(c);mx=Math.max(mx,Math.abs(q.x));lo=Math.min(lo,q.y)}d*=Math.max(mx/(sea?(this.w/this.h<1?.97:.62):.80),.6);this.ty+=(lo+(sea?(this.w/this.h<1?.84:.90):.94))*d*.38}this.d1=d;d*=this.zm;set();
+   // puis la tête se tourne, depuis cette même place
+   const g=new V(0,0,-1).applyQuaternion(c.quaternion);this.p0=[c.position.x,c.position.z];this.pb=Math.asin(g.y);if(this.vx||this.vz||this.vy||this.vp){const a=Math.atan2(g.z,g.x)+(this.vy||0),b=this.pb+(this.vp||0),q=Math.cos(b);c.position.x+=this.vx||0;c.position.z+=this.vz||0;c.lookAt(c.position.x+Math.cos(a)*q,c.position.y+Math.sin(b),c.position.z+Math.sin(a)*q);c.updateMatrixWorld()}}
   else{c.clearViewOffset();for(let k=0;k<12;k++){set();let mx=0,lo=9,hi=-9;for(const p of pts){const q=p.clone().project(c);mx=Math.max(mx,Math.abs(q.x));lo=Math.min(lo,q.y);hi=Math.max(hi,q.y)}const s=Math.max(mx/.975,(hi-lo)/1.93);d*=s;tz-=(hi+lo)/2/s*d*.27/Math.max(.5,Math.sin(this.el))}
    this.d1=d;d*=this.zm;set();if(this.zm<1){c.position.x+=this.px;c.position.z+=this.pz}}
   c.updateMatrixWorld();this.dist=d;this.jd.voir(this.el,this.h);this.ph.bouger();this.dirty()}
