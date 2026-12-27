@@ -26,8 +26,8 @@ class Flocons{
  static NB=[2600,420];
  constructor(jd,petale){const T=THREE,n=Flocons.NB[petale?1:0],p=[],q=[],u=jd.u,g=new T.BufferGeometry;for(let k=0;k<n;k++){p.push(hash(k,91),hash(k,92),hash(k,93));q.push(hash(k,94),hash(k,95),hash(k,96))}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('q',new T.Float32BufferAttribute(q,3));this.petale=petale;const V=v=>({value:v});
-  this.u={uT:u.uT,uV:u.uV,uDe:u.uDe,uLa:u.uLa,uLx:u.uLo,uK:V(new T.Color(petale?0xf6c3d0:0xffffff)),uOp:V(1),uPe:V(petale?1:0),uRe:V(new T.Vector2(800,600)),uFl:V(0),uPR:V(1),tD:V(null),tC:V(null),uC:V(0),uNF:V(new T.Vector2(1,100))};
-  const o=this.o=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:this.u,vertexShader:Heure.glsl('uDe',6)+`attribute vec3 q;uniform float uT,uV,uOp,uPe,uFl,uPR;uniform vec2 uRe,uNF;uniform sampler2D tD,tC;uniform float uC;varying float vA,vE;float loin(float z){return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}varying vec2 vD;varying vec3 vC;
+  this.u={uT:u.uT,uV:u.uV,uDe:u.uDe,uLa:u.uLa,uLx:u.uLo,uK:V(new T.Color(petale?0xf6c3d0:0xffffff)),uOp:V(1),uVi:V(jd.vie??0),uPe:V(petale?1:0),uRe:V(new T.Vector2(800,600)),uFl:V(0),uPR:V(1),tD:V(null),tC:V(null),uC:V(0),uNF:V(new T.Vector2(1,100))};
+  const o=this.o=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:this.u,vertexShader:Heure.glsl('uDe',6)+`attribute vec3 q;uniform float uT,uV,uOp,uVi,uPe,uFl,uPR;uniform vec2 uRe,uNF;uniform sampler2D tD,tC;uniform float uC;varying float vA,vE;float loin(float z){return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}varying vec2 vD;varying vec3 vC;
 void main(){
  // plus de flocons au loin qu'au près, comme dans l'air ; le champ s'élargit avec la distance
  float z=74.+165.*pow(position.z,.62),L=46.+z*.95,v=mix(11.,7.,uPe)+mix(9.,3.,uPe)*q.x,H=z*.55+34.;
@@ -40,7 +40,7 @@ void main(){
  // la taille : beaucoup de petits, quelques amas. Le flou de l'objectif l'étale sans jamais en faire une pastille, et pâlit d'autant
  float d=mix(.10+.24*pow(q.z,3.5),.52+.36*q.z,uPe)*f,b=sqrt(d*d+uFl*uFl*.24+.45*uPR*uPR),e=(1.-uPe)*v*f/110.;
  vD=normalize(vec2(uV*2.2+cos(t)*.8,v));vE=sqrt(b*b+e*e)/b;gl_PointSize=b*vE*1.5;
- vA=min(1.,pow(d/b,1.15)*1.5)/mix(vE,1.,.45)*(1.-smoothstep(uOp-.12,uOp,q.y*.9))*smoothstep(0.,.05,y)*(1.-smoothstep(.93,1.,y))*smoothstep(0.,.04,x)*(1.-smoothstep(.96,1.,x));
+ vA=uVi*min(1.,pow(d/b,1.15)*1.5)/mix(vE,1.,.45)*(1.-smoothstep(uOp-.12,uOp,q.y*.9))*smoothstep(0.,.05,y)*(1.-smoothstep(.93,1.,y))*smoothstep(0.,.04,x)*(1.-smoothstep(.96,1.,x));
  if(uPe>.5){vD=vec2(cos(t*.7),sin(t*.7));vE=1.35+.6*sin(t*1.1);gl_PointSize=b*1.5;}
  vC=teinte((modelMatrix*vec4(p,1.)).xyz);
  // caché ou non, mais jamais coupé en deux
@@ -52,6 +52,6 @@ void main(){vec2 c=(gl_PointCoord-.5)*vec2(1.,-1.);c=vec2(c.x*vD.y-c.y*vD.x,dot(
 }`}));o.frustumCulled=false;o.renderOrder=7}
  // sans la photo, ils font partie de la scène ; avec elle, ils ont leur propre passe
  regler(sc,h){const k=sc.ph&&sc.ph.ok,u=this.u;this.o.layers.set(k?3:0);if(!k){const r=sc.r.getPixelRatio();u.uC.value=-1;u.uFl.value=0;u.uPR.value=r;u.uRe.value.set(1,h*r)}}
- get la(){let o=this.o;if(!(this.u.uOp.value>.01))return false;for(;o;o=o.parent)if(!o.visible)return false;return true}
+ get la(){let o=this.o;if(!(this.u.uOp.value>.01&&this.u.uVi.value>.01))return false;for(;o;o=o.parent)if(!o.visible)return false;return true}
  passe(ph){const u=this.u,w=ph.u;u.tD.value=ph.V.depthTexture;u.uC.value=w.uM.value.x>.5&&w.uM.value.w>.5?1:0;u.tC.value=ph.J?ph.J.depthTexture:ph.V.depthTexture;u.uRe.value.set(ph.W,ph.H);u.uFl.value=w.uFl.value;u.uPR.value=ph.sc.r.getPixelRatio();u.uNF.value.copy(w.uNF.value);ph.dessus(3,ph.I)}
 }

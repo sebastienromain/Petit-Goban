@@ -317,14 +317,18 @@ class Scene3D extends PickBase{
    this.d1=d;d*=this.zm;set();if(this.zm<1){c.position.x+=this.px;c.position.z+=this.pz}}
   c.updateMatrixWorld();this.dist=d;this.jd.voir(this.el,this.h);this.ph.bouger();this.dirty()}
  resize(w,h){if(!w||!h)return;this.w=w;this.h=h;this.r.setPixelRatio(Math.min(devicePixelRatio||1,this.pr,Math.sqrt((this.pmax||3.4e6)/(w*h))));this.r.setSize(w,h,false);this.cam.aspect=w/h;this.place()}
- /* décor vivant : 30 images par seconde au plus, et rien quand le goban n'est pas visible, après 3 minutes sans geste,
-    ou si l'appareil demande moins d'animations. Un appareil qui peine passe à une image plus légère, puis s'arrête. */
- vivant(v){this.vit=v?1:0;this.eveil()}
- eveil(){this.tch=performance.now();if(this.vit&&!this.lp)this.boucle()}
- boucle(){let av=0,lent=0,nb=0,ch=0,gros=0;const f=t=>{const c=this.cv,stop=!this.vit||this.calm.matches||document.hidden||t-this.tch>18e4||!c.isConnected||!c.clientWidth;if(stop){this.lp=0;return}this.lp=requestAnimationFrame(f);
-   if(t-av<(this.vif?15:31))return;const e=av?t-av:33;av=t;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+ /* décor vivant : 30 images par seconde au plus, et rien quand le goban n'est pas visible, après 10 minutes sans geste,
+    ou si l'appareil demande moins d'animations. Un appareil qui peine passe à une image plus légère, puis à moins d'images, et y revient dès qu'il respire.
+    Il ne s'arrête que s'il est vraiment bloqué, et il réessaie. À l'arrêt, plus rien ne reste suspendu en l'air (jd.repos). */
+ vivant(v){this.vit=v?1:0;this.eveil();if(!v)this.jd.repos()}
+ eveil(){const t=this.tch=performance.now();if(this.lp&&t-(this.tic||t)>1500&&!document.hidden){cancelAnimationFrame(this.lp);this.lp=0}if(this.vit&&!this.lp&&!(t<this.bloc))this.boucle()}
+ boucle(){let av=0,lent=0,nb=0,ch=0,gros=0,su=0,bon=0;this.tic=performance.now();const REPOS=6e5,f=t=>{const c=this.cv,stop=!this.vit||this.calm.matches||document.hidden||t-this.tch>REPOS||!c.isConnected||!c.clientWidth;if(stop){this.lp=0;if(!document.hidden)this.jd.repos();return}this.lp=requestAnimationFrame(f);this.tic=t;this.jd.va=t-this.tch>REPOS-2500?-1:1;
+   const cad=this.cad||31;if(t-av<(cad>31?cad:this.vif?15:31))return;const e=av?t-av:33;av=t;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
    // e : temps entre deux images d'ambiance, 33 ms quand tout va bien. On ne juge qu'une fois le jardin affiché
-   if(this.jd.pris&&!this.ph.pose&&++ch>3){if(ch<12&&e>160&&++gros>5){this.vit=0;return}if(e<400){nb++;lent+=e}if(nb===60){const m=lent/nb;nb=lent=0;if(m>58){if(this.ph.ok&&this.ph.ej>.6)this.ph.ej=this.ph.ej>.8?.75:.55;else if(this.pr>1.25){this.pr=this.pr>1.5?1.5:1.25;this.resize(this.w,this.h)}else this.vit=0}}}
+   // et seulement au repos : une photo en cours ou une arrivée ne disent rien du jardin
+   const calme=this.jd.pris&&!this.ph.pose&&this.ph.et!==3&&!this.arr&&!this.an.length;su=calme?su+1:0;
+   if(su>2&&++ch>3){if(ch<12&&e>160&&++gros>5){cancelAnimationFrame(this.lp);this.lp=0;this.jd.repos();const w=this.att3=Math.min(12e4,(this.att3||1e4)*2);this.bloc=t+w;setTimeout(()=>{this.bloc=0;if(this.vit&&!this.lp)this.boucle()},w);return}if(e<400){nb++;lent+=e}
+    if(nb===60){const m=lent/nb;nb=lent=0;if(m>cad*1.87){bon=0;if(this.ph.ok&&this.ph.ej>.6)this.ph.ej=this.ph.ej>.8?.75:.55;else if(cad<90)this.cad=cad<40?48:92;else if(this.pr>1.25){this.pr=this.pr>1.5?1.5:1.25;this.resize(this.w,this.h)}}else if(cad>31&&m<cad*1.25&&++bon>8){bon=0;this.cad=cad>60?48:31}else if(cad<=31&&m<36&&this.ph.ej<1&&(this.mte||0)<2&&++bon>15){bon=0;this.mte=(this.mte||0)+1;this.ph.ej=this.ph.ej<.7?.75:1}}}
    this.jd.pas(Math.min(.1,e/1e3),Math.max(this.BW||10,this.BH||10)/2);this.dirty()};this.lp=requestAnimationFrame(f)}
  dirty(){if(this.rq)return;this.rq=requestAnimationFrame(t=>{this.rq=0;if(this.an.length){this.build(performance.now());if(this.an.length)this.dirty()}if(this.w){if(!this.jd.pris&&this.jd.pay.pret)this.jd.photo(this.r);if(this.ph.ok)this.ph.image();else this.r.render(this.s,this.cam)}})}
 }
