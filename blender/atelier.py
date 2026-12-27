@@ -68,9 +68,9 @@ def cell(p):
     return F1,F2,I
 mx=lambda a,b,k:a+(b-a)*k[:,None]
 # ---------------------------------------------------------------- charpentes
-def coloniser(att,P0,pas,tuer,voir,inertie=.35,vers=(0,0,0),tours=260):
+def coloniser(att,P0,pas,tuer,voir,inertie=.35,vers=(0,0,0),tours=260,pa0=None):
     """La ramure pousse vers la lumière libre : chaque bourgeon va vers les points du houppier qu'aucune branche n'a encore atteints."""
-    N=[np.array(p,float) for p in P0];pa=[-1]+list(range(len(N)-1));di=[c([0,1,0.])]+[(b-a)/np.linalg.norm(b-a) for a,b in zip(N,N[1:])];att=np.array(att);vers=c(vers,float);nf=[0]*len(N)
+    N=[np.array(p,float) for p in P0];pa=list(pa0) if pa0 is not None else [-1]+list(range(len(N)-1));di=[c([0,1,0.])]+[(N[i]-N[pa[i]])/(np.linalg.norm(N[i]-N[pa[i]])+1e-9) for i in range(1,len(N))];att=np.array(att);vers=c(vers,float);nf=[0]*len(N)
     for _ in range(tours):
         if not len(att):break
         T=np.array(N);d,ix=cKDTree(T).query(att);ok=d<voir
@@ -84,7 +84,7 @@ def coloniser(att,P0,pas,tuer,voir,inertie=.35,vers=(0,0,0),tours=260):
         att=att[cKDTree(np.array(N)).query(att)[0]>tuer]
         if _%4==3:att=att[R.random(len(att))>.02]
     return np.array(N),np.array(pa)
-def ramifier(N,pa,rb,rt,nt):
+def ramifier(N,pa,rb,rt,nt,plaf=None):
     """rayons (la section d'une branche vaut la somme de ce qu'elle porte), puis découpe en axes. nt : nœuds du tronc donnés d'avance"""
     n=len(N);ch=[[] for _ in range(n)]
     for i in range(1,n):ch[pa[i]].append(i)
@@ -98,6 +98,8 @@ def ramifier(N,pa,rb,rt,nt):
         if ray(m)[nt-1]>rb*.80:lo=m
         else:hi=m
     r=ray(m)
+    if plaf is not None:
+        for i in range(1,n):r[i]=max(rt,min(r[i],plaf.get(i,1e9),r[pa[i]] if i>=nt else 1e9))
     for i in range(nt):r[i]=max(r[i],rb*(1-.20*i/max(1,nt-1)))
     # les coudes s'adoucissent
     M=N.copy()

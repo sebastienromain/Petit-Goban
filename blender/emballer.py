@@ -19,7 +19,7 @@ def atlas(F,n,t=512,q=70):
     Image.fromarray(M).save(C+n+'.webp',quality=q,alpha_quality=70,method=6,exact=True)
 T=[lambda n=n:bois(n) for n in('pin','cerisier','erable','roches','lanternes')]
 T+=[lambda:atlas(['r0','r1','r2','r3'],'pin-aiguilles'),lambda:atlas(['n0','n1','n2','r3'],'pin-neige'),lambda:atlas(['nenuphar0','nenuphar1'],'nenuphar',256),lambda:atlas(['bambou0','bambou1'],'bambou'),lambda:atlas(['herbe0','herbe1','herbe2','herbe3'],'herbe')]
-T+=[lambda s=s,d=d:atlas([s+str(i) for i in range(4)],d) for s,d in(('ce-feuille','cerisier-feuille'),('ce-roux','cerisier-roux'),('ce-fleur','cerisier-fleur'),('er-feuille','erable-feuille'),('er-roux','erable-roux'),('nu','nu'),('nu-neige','nu-neige'),('azalee','azalee'))]
+T+=[lambda s=s,d=d:atlas([s+str(i) for i in range(4)],d) for s,d in(('pl-feuille','cerisier-feuille'),('pl-roux','cerisier-roux'),('pl-fleur','cerisier-fleur'),('pl-nu','cerisier-nu'),('pl-nu-neige','cerisier-nu-neige'),('er-feuille','erable-feuille'),('er-roux','erable-roux'),('nu','nu'),('nu-neige','nu-neige'),('azalee','azalee'))]
 T+=[lambda:Image.open(O+'tapis0.png').convert('RGB').save(C+'azalee-bois.webp',quality=80,method=6),lambda:Image.open(O+'tapis-n.png').convert('RGB').save(C+'azalee-relief.webp',quality=78,method=6)]
 with ThreadPoolExecutor(4) as e:[f.result() for f in [e.submit(t) for t in T]]
 F={n:json.load(open(O+n+'.json')) for n in('pin','cerisier','erable','roches','lanternes')}

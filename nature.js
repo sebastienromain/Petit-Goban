@@ -6,7 +6,7 @@ const NATURE={formes:null,
  // les formes : un seul fichier, chargé une fois
  modeles(){return this._m||(this._m=new Promise((o,n)=>{const s=document.createElement('script');s.src='nature/formes.js';s.onload=()=>o(this.formes);s.onerror=()=>{this._m=null;n(Error('formes'))};document.head.appendChild(s)}))},
  // tout part en même temps, pendant que le jardin se construit ; chaque étape n'attend que ce qui la concerne
- charger({nei,jd:{cal}}){const I=f=>this.image(f),M=()=>this.modeles(),b=n=>[I(n+'-bois'),I(n+'-relief')],ar=(n,e)=>[...b(n),I(e==='nu'?nei?'nu-neige':'nu':n+'-'+e)],G=[],
+ charger({nei,jd:{cal}}){const I=f=>this.image(f),M=()=>this.modeles(),b=n=>[I(n+'-bois'),I(n+'-relief')],ar=(n,e)=>[...b(n),I((n==='cerisier'||e!=='nu'?n+'-':'')+(e==='nu'&&nei?'nu-neige':e))],G=[],
    L={roches:b('roches'),bambou:[I('bambou')],pin:[...b('pin'),I(nei?'pin-neige':'pin-aiguilles')],cerisier:ar('cerisier',cal.cer),erable:ar('erable',cal.era),lanternes:b('lanternes'),azalee:[...b('azalee'),I('azalee')],herbe:[I('herbe')],nenuphar:cal.nen?[I('nenuphar')]:[]},o={};
   for(const k in L){const p=Promise.all([M(),...L[k]]).then(r=>r.slice(1));o[k]=Promise.race([p,new Promise(r=>setTimeout(r,25e3))]).catch(()=>null)}return o},
  etapes:{cailloux:['roches'],bambous:['bambou'],arbres:['pin','cerisier','erable'],ouvrages:['lanternes'],vegetation:['azalee','herbe','nenuphar']},
@@ -18,9 +18,11 @@ const NATURE={formes:null,
  poser(pay,f,mat,x,y,z){const o=new THREE.Mesh(this.forme(f),mat);o.scale.setScalar(f.E);o.position.set(x,y,z);return o},
  // le rameau se tourne vers la maison et se couche dans le sens de sa branche
  rameau(x,y,z,d,s,i,bas,ouv=1.5){let ry=Math.atan2(-x,20-z)+(hash(i,1)-.5)*ouv+(hash(i,2)<.5?Math.PI:0);const u=d[0]*Math.cos(ry)-d[2]*Math.sin(ry),rz=-Math.atan2(u,Math.max(.12,d[1]+.25))*.85,k=s*bas;return[x-Math.sin(rz)*Math.cos(ry)*k,y+Math.cos(rz)*k,z+Math.sin(rz)*Math.sin(ry)*k,s,(hash(i,8)-.5)*.35,ry,rz]},
- /* --- cerisier et érable --- */
- arbre(pay,nom,et,x0,z0){const T=THREE,nu=et==='nu',ti=et==='fleur'?[1.09,.95,.92]:et==='roux'?nom==='erable'?[1.12,.70,.55]:[1.05,.88,.62]:nu&&pay.nei?[1.10,1,.90]:[1,1,1],im=pay.na[nom],f=this.formes[nom],y0=pay.h(x0,z0),tom=et==='roux'?pay.jd.cal.tom[nom==='cerisier'?'cer':'era']:0,N=[],K=nu?pay.nei?1.15:1.7:et==='fleur'?.98:et==='roux'?1.45:2.3;const bo=this.matiere(pay,im,.86);bo.color.setScalar(nom==='cerisier'?2.6:1.35);pay.D.add(this.poser(pay,f,bo,x0,y0,z0));
-  f.r.forEach(([x,y,z,a,b,c,o],i)=>{if(tom&&hash(i,61)<tom)return;const q=this.rameau(x0+x,y0+y,z0+z,[a,b,c],8*(.88+hash(i,3)*.34)*(nu?.9:1),i,.27),l=K*(.40+.60*o)*(.80+hash(i,9)*.38),j=nu||et==='fleur'?0:o*hash(i,5)*.35;const e=[...q,new T.Color(l*(1+j)*ti[0],l*(1+j*.6)*ti[1],l*(1-j*.2)*ti[2])];e.v=i%4;N.push(e)});
+ // le cerisier pleure : la branchette coiffe le nœud, ses lianes tombent d'aplomb
+ liane(x,y,z,i,s){return[x,y-s*(.26+hash(i,6)*.12),z,s,0,Math.atan2(-x,20-z)+(hash(i,1)-.5)*1.7+(hash(i,2)<.5?Math.PI:0),(hash(i,7)-.5)*.34]},
+ /* --- cerisier pleureur, à l'échelle d'un petit jardin ; érable --- */
+ arbre(pay,nom,et,x0,z0){const T=THREE,nu=et==='nu',ti=et==='fleur'?[1.09,.95,.92]:et==='roux'?nom==='erable'?[1.12,.70,.55]:[1.05,.88,.62]:nu&&pay.nei?[1.10,1,.90]:[1,1,1],im=pay.na[nom],f=this.formes[nom],y0=pay.h(x0,z0),tom=et==='roux'?pay.jd.cal.tom[nom==='cerisier'?'cer':'era']:0,N=[],K=nu?pay.nei?1.15:1.7:et==='fleur'?.98:et==='roux'?1.45:2.3;const bo=this.matiere(pay,im,.86);bo.color.setScalar(nom==='cerisier'?1.9:1.35);pay.D.add(this.poser(pay,f,bo,x0,y0,z0));
+  f.r.forEach(([x,y,z,a,b,c,o],i)=>{if(tom&&hash(i,61)<tom)return;const q=nom==='cerisier'?this.liane(x0+x,y0+y,z0+z,i,Math.min(7.5+hash(i,3)*6.5,y*.72)):this.rameau(x0+x,y0+y,z0+z,[a,b,c],8*(.88+hash(i,3)*.34)*(nu?.9:1),i,.27),l=K*(.40+.60*o)*(.80+hash(i,9)*.38),j=nu||et==='fleur'?0:o*hash(i,5)*.35;const e=[...q,new T.Color(l*(1+j)*ti[0],l*(1+j*.6)*ti[1],l*(1-j*.2)*ti[2])];e.v=i%4;N.push(e)});
   if(N.length)pay.cartes(this.planche(im[2],4),N,nu?'.00006':'.00012',nu?{at:.28,tr:.6}:{tr:et==='fleur'?2:1})},
  /* --- le pin noir de l'îlot --- */
  pin(pay,x0,y0,z0){const T=THREE,im=pay.na.pin,f=this.formes.pin,nei=pay.nei,N=[];pay.D.add(this.poser(pay,f,this.matiere(pay,im),x0,y0,z0));

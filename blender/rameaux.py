@@ -63,6 +63,47 @@ if esp in('ce-feuille','ce-roux','ce-fleur'):
             if r[i]>.04:continue
             for q in range(2 if R.random()<.45 else 1):
                 t=u_(NO[i]-NO[pa[i]]);a=R.uniform(0,6.28);d=u_(t*.6+c([np.cos(a),0,np.sin(a)])*.9+[0,R.uniform(-.55,.15),0]);o=NO[i]+d*.10;tige([NO[i],o],.012,[.14,.12,.04],3);planter(g,o,d,c([0,1.,.25])+R.normal(size=3)*.38,R.uniform(.70,1.05),teinte(co))
+elif esp[:3]=='pl-':# cerisier pleureur, d'après le Matabei-zakura et le Takizakura : une branchette en arc d'où tombent des lianes
+    qu=esp[3:];trans=.34 if qu=='fleur' else .35 if qu in('feuille','roux') else 0;BO=c([.085,.060,.052]);AR=[];g=corolle();o_=ovale(.44)
+    # la branchette arrive d'un côté, file, se divise et plie : jamais deux arceaux pareils
+    se=[-1,1,-1,1][var%4];x0=-se*R.uniform(1.9,2.9);a0=R.uniform(.15,.50);px=lambda t:x0+se*t*R0
+    R0=R.uniform(4.6,5.6);t=np.linspace(0,1,14);M0=np.stack([x0+se*t*R0,2.0+a0+R.uniform(.9,1.4)*np.sin(np.pi*np.minimum(1,t*.9)**.75)-1.7*t**3+.14*np.sin(t*9+var),.25*np.sin(t*4+var)],1);AR.append(M0);tige(M0,np.linspace(.062,.022,14),BO,5)
+    for q0,s in((3,1),(6,-1),(8,1)):
+        o=M0[q0];l=R.uniform(1.3,2.7);d=c([se*R.uniform(.35,.95) if s>0 else -se*R.uniform(.2,.7),R.uniform(.15,.75),s*.4]);t1=np.linspace(0,1,14)[:,None];P=o+d*l*t1-c([0,1,0])*l*.75*t1**2.2;tige(P,np.linspace(.040,.018,14),BO,5);AR.append(P)
+    LI=[]
+    for k in range({'fleur':18,'feuille':18,'roux':16}.get(qu,20)):
+        P0=AR[k%4];q=P0[int(np.clip(((k//4+R.random())/4)*13+1,1,13))];l=1.2+5.9*R.random()**1.25;n=int(l/.13);v=c([np.sign(q[0]+R.normal()*.4)*R.uniform(.15,.55),R.uniform(.1,.35),R.uniform(-.4,.5)]);ph=R.uniform(0,6,3);t=np.linspace(0,l,n)
+        P=q+np.stack([v[0]*(1-np.exp(-t*1.4))+.10*np.sin(t*.9+ph[0])-.10*np.sin(ph[0])+.025*np.sin(t*4+ph[2]),v[1]*(np.exp(-t*1.2)-1)*-.8*np.exp(-t*.5)-t,v[2]*(1-np.exp(-t*1.4))+.08*np.sin(t*1.1+ph[1])],1);P=P[P[:,1]>-3.85];LI.append((P,l));w=np.linspace(.024,.010,len(P));tige(P,w,BO*R.uniform(.85,1.3),4)
+        if qu[:2]=='nu':
+            for i in range(4,len(P),3):
+                if R.random()<.45:
+                    d=u_(c([R.normal(),-1.0,R.normal()]));e=P[i]+d*R.uniform(.25,1.0);tige([P[i],(P[i]+e)/2+[0,.05,0],e],[.012,.010,.008],BO,3)
+                planter(ovale(.5,.6,0),P[i],u_(c([R.normal(),-.8,R.normal()])),c([0,.3,1.]),.13,[.17,.085,.065])
+            if qu=='nu-neige':tige(P+c([.012,.016,.006]),w*.95*smo(.35,.6,bruit(P*1.6)),[.84,.88,.93],4)
+            continue
+        for i in range(2,len(P),2 if qu=='fleur' else 3):
+            u=i/len(P)
+            if R.random()<(.06+.30*u**3):continue
+            if qu=='fleur':
+                for _ in range(R.integers(3,6) if u<.85 else R.integers(1,4)):
+                    d=u_(R.normal(size=3)+[0,-.55,.40]);p=P[i]+d*R.uniform(.18,.38)*(1.1-.35*u);tige([P[i],(P[i]+p)/2+[0,.03,0],p],.009,[.24,.13,.08],3)
+                    if R.random()<.06+.5*u**4:planter(ovale(.55,.5,0),p,d,c([0,1.,0])+R.normal(size=3)*.2,.17,[.80,.24,.38])
+                    else:planter(g,p,np.cross(d,R.normal(size=3)),d,R.uniform(.165,.215),teinte([[.95,.74,.80],[.92,.60,.70],[.97,.86,.89]]));planter(ovale(1,.6,0),p+d*.03,np.cross(d,[.2,1,.1]),d,.06,[.70,.22,.28])
+            else:
+                for _ in range(R.integers(1,4)):
+                    a=R.uniform(0,6.28);d=u_(c([np.cos(a)*.75,-.75,np.sin(a)*.75]));p=P[i]+d*.12;tige([P[i],p],.010,[.16,.12,.04],3);planter(o_,p,d,c([0,.6,.6])+R.normal(size=3)*.45,R.uniform(.55,.90)*(1.1-.35*u),teinte([[.075,.160,.034],[.115,.225,.050],[.060,.130,.030]] if qu=='feuille' else [[.52,.17,.035],[.40,.070,.028],[.55,.34,.065],[.24,.20,.045],[.60,.24,.05]]))
+    # la branchette aussi est vêtue
+    for P in AR:
+        P=c(P)
+        for i in range(1,14):
+            if qu[:2]=='nu':
+                if qu=='nu-neige':continue
+                planter(ovale(.5,.6,0),P[i],u_(R.normal(size=3)),c([0,.3,1.]),.14,[.17,.085,.065]);continue
+            for _ in range(R.integers(0,5) if qu=='fleur' else R.integers(0,4)):
+                d=u_(R.normal(size=3)+[0,-.15,.3]);p=P[i]+d*R.uniform(.15,.40)
+                if qu=='fleur':planter(g,p,np.cross(d,R.normal(size=3)),d,R.uniform(.165,.215),teinte([[.95,.74,.80],[.92,.60,.70],[.97,.86,.89]]))
+                else:planter(o_,p,u_(d-[0,.6,0]),c([0,.8,.5])+R.normal(size=3)*.4,R.uniform(.55,.85),teinte([[.075,.160,.034],[.115,.225,.050],[.060,.130,.030]] if qu=='feuille' else [[.52,.17,.035],[.40,.070,.028],[.55,.34,.065],[.60,.24,.05]]))
+        if qu=='nu-neige':tige(P+[0,.055,.02],np.linspace(.060,.030,14)*smo(.25,.5,bruit(P*1.3)),[.84,.88,.93],5)
 elif esp in('er-feuille','er-roux'):
     trans=.42;cam=.30;y0=R.uniform(-.2,.2);NO,pa,r,L=ramille(nuee(330,[([-.4,-1.35+y0,.2],3.4,.22,2.2),([.5,.15+y0,-.1],3.7,.24,2.4),([-.2,1.6+y0,-.3],2.7,.22,1.8)]),pied,.34,.46,4,.055,.013,(.150,.085,.055))
     g=palme();co=[[.125,.270,.045],[.170,.330,.060],[.090,.205,.036]] if esp=='er-feuille' else [[.58,.050,.022],[.72,.150,.028],[.36,.024,.022],[.78,.28,.040],[.62,.080,.025]]
@@ -78,7 +119,7 @@ elif esp in('nu','nu-neige'):
     if esp=='nu-neige':
         for P,q in L:
             if len(P)<3:continue
-            d=np.gradient(P,axis=0);d/=np.linalg.norm(d,axis=1)[:,None]+1e-9;pl=1-np.abs(d[:,1])*.8;w=np.maximum(.004,(.026+q*.9)*pl*(.6+.8*bruit(P*1.9)));tige(P+c([0,1,.10])*(q*.75+w*.6)[:,None],w,[.84,.88,.93],5)
+            d=np.gradient(P,axis=0);d/=np.linalg.norm(d,axis=1)[:,None]+1e-9;pl=1-np.abs(d[:,1])*.8;w=np.maximum(.002,(.012+q*.85)*pl**2*smo(.36,.62,bruit(P*1.1)));tige(P+c([0,1,.10])*(q*.80+w*.35)[:,None],w,[.84,.88,.93],5)
 elif esp=='azalee':# pousses courtes et serrées, coupées au ras du massif ; deux variantes en fleurs
     F0=3.4;trans=.25;g=ovale(.46,.35,.10);f=corolle(.55,.34)
     for k in range(74):
