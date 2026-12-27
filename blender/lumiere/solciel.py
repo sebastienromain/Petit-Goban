@@ -1,0 +1,4 @@
+"""Le sol du jardin : ciel reçu par chaque point, fin, avec les contacts sous les roches, les touffes et les massifs"""
+import sys;from volume import *
+s,O=monter(sys.argv[1]);bpy.data.objects.remove(bpy.data.objects['eau']);W,H=int(sys.argv[3]),int(sys.argv[4]);o=O[O['sol']];me=o.data;n=len(me.vertices);c=np.empty(n*3,np.float32);me.vertices.foreach_get('co',c);c=c.reshape(-1,3);L=np.empty(len(me.loops),np.int32);me.loops.foreach_get('vertex_index',L);u=np.stack([(c[L,0]-X0)/(X1-X0),(-c[L,1]-Z0)/(Z1-Z0)],1).astype(np.float32)
+q=me.uv_layers.new(name='plan');q.data.foreach_set('uv',u.ravel());me.uv_layers.active=q;q.active_render=True;im=cible(o,'sol',W,H);a=cuire(o,im,{'DIRECT'},int(os.environ.get('SPP',64)));dit('ciel',a.mean());b=cuire(o,im,{'INDIRECT'},int(os.environ.get('SPP',64))//2);dit('rebond',b.mean((0,1)));np.savez_compressed(sys.argv[2],V=a[...,0],R=b)

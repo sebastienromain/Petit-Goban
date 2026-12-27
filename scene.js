@@ -117,11 +117,31 @@ const TAS=['1457 1106 -1396 -962 -9 -271 33,-762 1106 732 -2 183 -33 982,644 110
 const poser=(o,q)=>{o.position.set(q[0],q[1],q[2]);o.quaternion.set(q[3],q[4],q[5],q[6]).normalize();o.updateMatrix()};
 /* un pied, d'après photo : le fruit du gardénia (kuchinashi). Un col à huit pans, un étranglement, puis un bulbe aux arêtes vives
    qui s'effile jusqu'à une pointe d'à peine deux centimètres, brunie par le sol. [hauteur, rayon, creux des pans, teinte] */
-function piedGeo(){const P=[[0,.94,.12,.80],[.03,.96,.12,.93],[.10,.985,.125,1],[.22,.98,.13,1],[.30,.93,.13,.98],[.355,.84,.12,.92],[.40,.69,.10,.80],[.425,.52,.07,.64],[.445,.41,.03,.52],[.470,.372,.02,.50],[.490,.40,.03,.52],[.503,.48,.05,.58],[.514,.585,.065,.68],[.528,.70,.08,.79],[.546,.81,.095,.89],[.568,.905,.11,.96],[.594,.98,.122,1],[.622,1.03,.13,1.02],[.652,1.055,.137,1.03],[.71,1.02,.14,1.01],[.77,.945,.14,.99],[.83,.83,.135,.96],[.885,.685,.12,.91],[.93,.55,.10,.84],[.965,.43,.07,.72],[.988,.35,.05,.56],[1,.31,.03,.42],[1,0,0,.42]],N=8,M=6,W=N*(M+1),v=[],u=[],k=[],ix=[];
- // chaque pan a ses propres sommets : l'arête reste vive. Du col au ventre, un dôme lisse et cannelé, tel qu'on le voit sortir du ciseau puis de la cire
- P.forEach(([h,r,q,t],i)=>{for(let f=0;f<N;f++)for(let j=0;j<=M;j++){const a=(f+j/M)/N*6.28319,c=Math.sin(j/M*Math.PI),R=r*(1-q*Math.pow(c,.8)),y=h-(h>.49&&h<.66?.012*c*Math.sin((h-.49)/.17*Math.PI):0),l=t*(.93+.07*c);v.push(Math.cos(a)*R,-y,Math.sin(a)*R);u.push(a/6.28319*1.6,h*.35);k.push(l,l*(.94+.06*t),l*(.86+.14*t))}});
- for(let i=0;i<P.length-1;i++)for(let f=0;f<N;f++)for(let j=0;j<M;j++){const a=i*W+f*(M+1)+j,b=a+1,c=a+W,d=c+1;ix.push(a,b,c,b,d,c)}
- const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(k,3));g.setIndex(ix);g.computeVertexNormals();return g}
+// Le profil, relevé sur la photo d'un pied de maître : [hauteur depuis le bloc, rayon de l'arête, creux des pans, clarté]. Le calice aux flancs droits se referme
+// sur un col étroit ; huit petites lèvres de pétales s'en échappent, puis vient le fruit, rond d'épaules et qui file vers une pointe à peine coupée
+const PIED=[[0,1,.035,.80],[.02,1,.04,.93],[.10,1.005,.055,1],[.19,1.005,.075,1],[.25,.995,.09,1],[.30,.955,.105,.98],[.335,.885,.115,.95],[.365,.785,.115,.90],[.393,.655,.10,.82],[.418,.50,.075,.70],[.438,.375,.045,.58],[.455,.300,.02,.50],[.472,.272,.01,.47],[.490,.268,.01,.48],[.500,.290,.012,.50],[.508,.345,.03,.55],[.5145,.435,.06,.66],[.5195,.515,.085,.80],[.5235,.540,.095,.90],[.5275,.525,.09,.78],[.531,.490,.065,.58],[.535,.515,.055,.60],[.541,.625,.065,.74],[.550,.755,.085,.88],[.563,.865,.10,.96],[.582,.945,.112,1],[.607,.990,.12,1.02],[.642,1.005,.125,1.02],[.70,.985,.125,1.01],[.757,.925,.122,.99],[.813,.83,.115,.92],[.868,.695,.10,.85],[.915,.54,.078,.76],[.950,.41,.055,.67],[.976,.31,.03,.59],[.992,.25,.012,.53],[1,.215,0,.48]];
+// chaque pan est une gouge : creusé en arc d'une arête à l'autre
+function panPied(r,q,a){const A=Math.PI/4,f=Math.floor(a/A),s=a/A-f,b=f*A,c=b+A,m=b+A/2,d=r*q*4*s*(1-s);return[r*(Math.cos(b)*(1-s)+Math.cos(c)*s)-Math.cos(m)*d,r*(Math.sin(b)*(1-s)+Math.sin(c)*s)-Math.sin(m)*d]}
+function piedGeo(){const S=[0,.045,.19,.5,.81,.955],K=S.length,N=8*K,P=[],v=[],u=[],k=[],ix=[],n=PIED.length;
+ for(let i=0;i<n;i++){P.push(PIED[i]);if(i<n-1&&i>1){const a=PIED[i-1],b=PIED[i],c=PIED[i+1],d=PIED[Math.min(n-1,i+2)];P.push(b.map((x,j)=>j?(9*(x+c[j])-a[j]-d[j])/16:(x+c[j])/2))}}P.push([1,0,0,.5]);
+ P.forEach(([h,r,q,t])=>{for(let j=0;j<=N;j++){const s=S[j%K],a=((j/K|0)+s)*Math.PI/4,[x,z]=panPied(r,q,j===N?0:a),l=t*(1-.07*4*s*(1-s));v.push(x,-h,z);u.push(j/N===1?1:a/6.283185,1-h);k.push(l,l*(.94+.06*t),l*(.86+.14*t))}});
+ const W=N+1;for(let i=0;i<P.length-1;i++)for(let j=0;j<N;j++){const a=i*W+j,b=a+1,c=a+W,d=c+1;ix.push(a,b,c);if(i<P.length-2)ix.push(b,d,c)}
+ const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(k,3));g.setIndex(ix);g.computeVertexNormals();
+ // la couture du tour : même direction des deux côtés
+ const o=g.attributes.normal;for(let i=0;i<P.length;i++){const a=i*W,b=a+N,x=o.getX(a)+o.getX(b),y=o.getY(a)+o.getY(b),z=o.getZ(a)+o.getZ(b),l=Math.hypot(x,y,z)||1;o.setXYZ(a,x/l,y/l,z/l);o.setXYZ(b,x/l,y/l,z/l)}return g}
+// le bois du pied : taillé dans la masse, il montre partout les mêmes cernes, que la gouge découvre en ogives sur les pans et en ronds sous la pointe
+const PIEDS_B={};
+function piedBois(w){if(PIEDS_B[w])return PIEDS_B[w];const L=768,H=512,c=mkCanvas(L,H),x=c.getContext('2d'),I=x.createImageData(L,H),D=I.data,[A,B]=WOODS[w].c;
+ for(let j=0,p=0,i=0;j<H;j++){const h=(j+.5)/H;while(i<PIED.length-2&&PIED[i+1][0]<h)i++;const a=PIED[i],b=PIED[i+1],f=(h-a[0])/(b[0]-a[0]),r=a[1]+(b[1]-a[1])*f,q=a[2]+(b[2]-a[2])*f,y=h*2.56;
+  for(let k=0;k<L;k++,p+=4){const[X,Z]=panPied(r,q,(k+.5)/L*6.283185);let v=Math.hypot(X+1.75+y*.045,Z+.85-y*.03)*15.5+(n3(X*1.6+5,y*.7,Z*1.6)-.5)*2.6+(n3(X*5+9,y*1.6,Z*5)-.5)*.55;
+   const N=Math.floor(v),e=v-N,g=.35+.75*HN[N&255],m=.5+.34*NT[(N&255)|7936],ce=(e<m?e/m*.42:e<.9?.42+(e-m)/(.9-m)*.58:(1-e)*10)*g;
+   let t=ce*.46+.04+n3(X*26,y*2.2,Z*26)*.20+n3(X*3+7,y*.8,Z*3)*.22-.18;t=t<0?0:t>1?1:t;for(let z=0;z<3;z++)D[p+z]=A[z]+(B[z]-A[z])*t;D[p+3]=255}}
+ x.putImageData(I,0,0);return PIEDS_B[w]=c}
+// Ce que pèse le goban. Un grand 19 × 19 (43 × 46 × 18 cm de kaya) fait 20 à 25 kg : 60 newtons par pied, sur une pointe large comme un pouce. La norme des
+// tatamis (JIS A 5901) admet 5 mm d'écrasement pour 200 newtons sur un poinçon de 25 mm : cela fait ici deux millimètres le premier jour, et cinq avec les années.
+// a : rayon du contact, x : distance au bord. Un creux serré contre le bois, puis une cuvette très douce qui s'éteint en quelques centimètres.
+// La pente reste partout plus douce que celle du bois : la pointe est posée au fond, entière, jamais enfouie
+const TASSE=(x,a)=>x<=0?1:.55*Math.exp(-x/(1.2*a))+.45*Math.exp(-(x*x)/(26*a*a));
 // la photo lisse elle-même ses bords : l'écran n'a alors pas besoin d'un second lissage, qui coûterait quatre fois sa mémoire
 function SceneFine(){try{const g=document.createElement('canvas').getContext('webgl2');if(!g)return false;const k=!!(g.getExtension('EXT_color_buffer_float')||g.getExtension('EXT_color_buffer_half_float')),x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();return k}catch(e){return false}}
 class Scene3D extends PickBase{
@@ -171,18 +191,27 @@ class Scene3D extends PickBase{
   const mat=(U,relief,rough,f)=>{const c=mkCanvas(S,S),x=c.getContext('2d'),I=x.createImageData(S,S),H=new Float32Array(S*S);for(let j=0;j<S;j++)for(let i=0;i<S;i++){const q=j*S+i,o=f(i/S,j/S,i,j);H[q]=o[0];I.data[q*4]=o[1];I.data[q*4+1]=o[2];I.data[q*4+2]=o[3];I.data[q*4+3]=255}x.putImageData(I,0,0);
    const tx=(cv,srgb)=>{const t=new T.CanvasTexture(cv);if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=an;return t};
    return{U,m:new T.MeshStandardMaterial({map:tx(c,1),normalMap:tx(normalCanvas(H,S,relief)),normalScale:new T.Vector2(.9,.9),roughness:rough,envMapIntensity:.4,fog:false})}};
-  const put=(M,w,h,x,y,z)=>{const g=new T.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*w/M.U,u.getY(i)*h/M.U);const m=new T.Mesh(g,this.jd.vivre(M.m,0,0,M===main?{sol:M.U}:{}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;G.add(m)};
+  const put=(M,w,h,x,y,z)=>{const g=new T.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*w/M.U,u.getY(i)*h/M.U);const m=new T.Mesh(g,this.jd.vivre(M.m,0,0,M===main?{sol:M.U}:{}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;G.add(m);return m};
   const PI=Math.PI,W=83,D=41.4;
-  // jonc : brins très fins, pincés par la chaîne tous les 15 mm, une rangée sur deux décalée
-  const main=kid?mat(5,5,.95,(u,w,i,j)=>{const n=32,a=u*n,b=w*n,o=(Math.floor(a)+Math.floor(b))%2,fa=Math.sin(PI*(a%1)),fb=Math.sin(PI*(b%1)),h=o?Math.sqrt(fb)*(.55+.45*fa):Math.sqrt(fa)*(.55+.45*fb),t=.74+.26*h+(hash(Math.floor(o?b:a),o?3:8)-.5)*.07+(hash(i,j)-.5)*.05;return[h,84*t,186*t,172*t]})
-   :mat(5.6,6,.82,(u,w,i,j)=>{const n=64,b=w*n,r=Math.floor(b),a=u*8+(r%2)*.5,fb=Math.sin(PI*(b%1)),fa=Math.pow(Math.abs(Math.sin(PI*a)),.45),h=Math.sqrt(fb)*(.35+.65*fa),tone=(hash(r,4)-.5)*.13+(hash(r*3+Math.floor(a),7)-.5)*.07,t=.66+.34*h+tone+(hash(i>>3,j)-.5)*.05;return[h,190*t,178*t,124*t]});
-  for(const x of[-1,0,1])for(const z of[-1,0,1])put(main,W-.12,D-.02,x*W,-1.9,z*D);
+  // La natte (tatami-omote), d'après photos : les joncs, d'un millimètre, courent en travers, d'une bordure à l'autre. La chaîne de chanvre les pince tous les
+  // 15 mm : entre deux sillons ils se bombent en une côte continue, parallèle à la bordure, et leurs bouts effilés s'emboîtent entre ceux de la côte voisine
+  const NC=8,NJ=120,BR=[];for(let k=0;k<NC;k++){const p=[],q=[];for(let i=0;i<S;i++){const a=i/S*NJ+(k%2)*.5;let m=9,id=0;for(let e=-1;e<2;e++){const n=Math.floor(a)+e,z=((n%NJ)+NJ)%NJ,d=a-n-.5-(hash(z,k+31)-.5)*.26;if(Math.abs(d)<Math.abs(m)){m=d;id=z}}p.push(m);q.push(id)}BR.push([p,q])}
+  const TJ=kid?[88,190,176]:[200,184,128],main=mat(5.6,6,.80,(u,w,i,j)=>{const b=w*NC;let h=0,to=.52;for(let e=0;e<2;e++){const k0=Math.floor(b-.5)+e,t=b-k0;if(t<-.075||t>1.075)continue;const k=(k0+NC)%NC,[p,q]=BR[k],c=(t-.5)/.575,di=Math.max(0,1-c*c*c*c),n=q[i],g=hash(n,k+7),d=p[i]+(g-.5)*.28*Math.sin(t*4+g*9),la=.66*(.24+.76*Math.pow(di,.5))*(.90+.20*hash(n,k+53)),ro=1-d*d/(la*la);if(ro<=0)continue;
+    const H=.72*Math.pow(Math.max(0,1-c*c),.62)+.20*Math.sqrt(ro)*(.45+.55*di)+(g-.5)*.06;if(H>h){h=H;to=(.79+.13*Math.sqrt(ro))*(.60+.40*Math.pow(Math.max(0,1-c*c),.45))+(hash(n,k+91)-.5)*.075+.05*Math.sin(t*7+g*20)*hash(n,k+17)}}
+   const t=to+(hash(i,j>>3)-.5)*.045;return[h,TJ[0]*t,TJ[1]*t,TJ[2]*t*(kid?1:.94+.12*to)]});
+  // les nattes sont posées en quinconce, comme chez soi : quatre coins ne se touchent que pour un deuil. Aux bouts des rangs décalés, des demi-nattes
+  for(const z of[-1,0,1])for(const[x,l]of z?[[-.5,1],[.5,1],[-1.25,.5],[1.25,.5]]:[[-1,1],[0,1],[1,1]]){const m=put(main,W*l-.12,D-.02,x*W,-1.9,z*D);if(!x&&!z)this.mil={m,w:W-.12,h:D-.02,U:main.U}}this.tasser();
   // bordures de tissu (heri) entre les nattes
   const C=kid?[232,92,66]:[44,52,46],heri=mat(1.6,4,.9,(u,w)=>{const n=26,a=u*n,b=w*n,o=(Math.floor(a)+Math.floor(b))%2,h=(o?Math.sin(PI*(b%1)):Math.sin(PI*(a%1))),t=.72+.36*h;return[h,C[0]*t,C[1]*t,C[2]*t]});
   
-  for(const z of[-1.5,-.5,.5,1.5])for(const e of[-1,1])put(heri,W*3,1.22,0,-1.88,z*D+e*.63);
+  for(const z of[-1.5,-.5,.5,1.5])for(const e of[-1,1])put(heri,W*3,1.22,0,-1.88,z*D+e*.618);
   const seam=new T.Mesh(new T.PlaneGeometry(W*3,D*3),this.jd.vivre(new T.MeshStandardMaterial({color:0x1a1712,roughness:1,fog:false,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:400})));seam.rotation.x=-PI/2;seam.position.y=-2.25;seam.receiveShadow=true;G.add(seam);this.s.add(G);
   this.s.background=new T.Color(this.jd.pay.co.brume);this.s.fog=new T.Fog(this.jd.pay.co.brume,230,900);if(this.jd.he.e){this.s.background.copy(this.jd.he.e.br);this.s.fog.color.copy(this.jd.he.e.br)}this.r.shadowMap.needsUpdate=true;if(this.ph)this.ph.direct();if(this.n&&this.w)this.place();this.dirty()}
+ // la natte cède pour de bon : son maillage se resserre autour des quatre pieds et descend avec eux
+ tasser(){const M=this.mil,e=this.jd.u.uEn.value;if(!M||!this.n||!(e.w>0))return;const a=e.z*.72,pas=[0,.5,.85,1.05,1.3,1.6,2,2.6,3.4,4.5,6,8,11],lig=(c,l)=>{const L=[-l/2,l/2];for(const s of[-1,1])for(const p of pas)for(const t of p?[-1,1]:[1]){const v=s*c+t*p*a;if(Math.abs(v)<l/2-.1&&L.every(q=>Math.abs(q-v)>.06*a))L.push(v)}return L.sort((p,q)=>p-q)},X=lig(e.x,M.w),Z=lig(e.y,M.h),v=[],u=[],n=[],ix=[],w=X.length;
+  for(const z of Z)for(const x of X){v.push(x,-z,-e.w*TASSE(Math.hypot(Math.abs(x)-e.x,Math.abs(z)-e.y)-a,a));n.push(0,0,1);u.push((x/M.w+.5)*M.w/M.U,(.5-z/M.h)*M.h/M.U)}
+  for(let j=0;j<Z.length-1;j++)for(let i=0;i<w-1;i++){const p=j*w+i;ix.push(p,p+w,p+1,p+w,p+w+1,p+1)}
+  const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);M.m.geometry.dispose();M.m.geometry=g}
  pos(x,y){return[x-(this.n-1)/2,(y-(this.n-1)/2)*SZ]}
  setBoard(n,o={}){const w=o.wood||this.wood,co=!!o.coords;if(this.n===n&&this.wood===w&&this.co===co)return;const T=THREE;
   // les effets de l'ancien goban serviront au nouveau : sans cela, ils seraient jetés puis refaits à chaque partie
@@ -208,18 +237,17 @@ class Scene3D extends PickBase{
   // le dessus du bloc, caché juste sous la surface gravée, lui disputait la place : les lignes s'effaçaient par plaques. Il ne sert à rien, on l'ôte
   {const q=eg.attributes.position,ix=[],zh=Tk-bv-1e-4;for(let i=0;i<q.count;i+=3)if(!(q.getZ(i)>zh&&q.getZ(i+1)>zh&&q.getZ(i+2)>zh))ix.push(i,i+1,i+2);if(ix.length<q.count){eg.clearGroups();eg.setIndex(ix)}}
   const body=new T.Mesh(eg,this.jd.vivre(new T.MeshPhysicalMaterial({map:bm,bumpMap:bm,bumpScale:1,vertexColors:true,roughness:.52,clearcoat:.14,clearcoatRoughness:.38,envMapIntensity:.55}),.8,16,{bois:1}));body.rotation.x=-Math.PI/2;body.position.y=-Tk+bv-.004;body.castShadow=body.receiveShadow=true;G.add(body);
-  const pt=new T.CanvasTexture(woodCanvas(w));pt.colorSpace=T.SRGBColorSpace;pt.wrapS=pt.wrapT=T.RepeatWrapping;const pm=this.jd.vivre(new T.MeshPhysicalMaterial({map:pt,bumpMap:pt,bumpScale:.5,shadowSide:T.FrontSide,vertexColors:true,color:0xf2e6d8,roughness:.5,clearcoat:.2,clearcoatRoughness:.35,envMapIntensity:.55}),0,0,{pied:1});pm.color.setRGB(1.12,.96,.80);
+  const pt=new T.CanvasTexture(piedBois(w));pt.colorSpace=T.SRGBColorSpace;pt.wrapS=T.RepeatWrapping;pt.anisotropy=8;const pm=this.jd.vivre(new T.MeshPhysicalMaterial({map:pt,bumpMap:pt,bumpScale:.5,shadowSide:T.FrontSide,vertexColors:true,color:0xf2e6d8,roughness:.5,clearcoat:.2,clearcoatRoughness:.35,envMapIntensity:.55}),0,0,{pied:1});pm.color.setRGB(1.12,.96,.80);
   // la teinte du vrai kaya, relevée sur photos : un jaune de miel (34 à 42° sur le cercle des couleurs), jamais orangé, même ambré par les ans
   if(w==='kaya'){top.material.color.setRGB(.98,1.07,1);body.material.color.setRGB(.96,1.06,1.22);pm.color.setRGB(1.08,1.05,1.15)}
-  // quinze à vingt kilos sur quatre pointes de deux centimètres : la natte est poinçonnée de quelques millimètres
-  const poids=.10+.0095*BW,pr=.43*ph,pi=new T.InstancedMesh(piedGeo(),pm,4),po=new T.Object3D;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j],q)=>{po.position.set(i*(BW/2-pr*1.33),-Tk,j*(BH/2-pr*1.33));po.scale.set(pr,ph+poids,pr);po.rotation.y=.3927+(q%2?.05:-.04);po.updateMatrix();pi.setMatrixAt(q,po.matrix)});pi.castShadow=pi.receiveShadow=true;pi.frustumCulled=false;G.add(pi);this.pieds=pi;
+  const poids=.05*ph,pr=.395*(ph+poids),pi=new T.InstancedMesh(piedGeo(),pm,4),po=new T.Object3D;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j],q)=>{po.position.set(i*(BW/2-pr*1.40),-Tk,j*(BH/2-pr*1.40));po.scale.set(pr,ph+poids,pr);po.rotation.y=.3927+q*1.5708+(q%2?.05:-.04);po.updateMatrix();pi.setMatrixAt(q,po.matrix)});pi.castShadow=pi.receiveShadow=true;pi.frustumCulled=false;G.add(pi);this.pieds=pi;
   // l'ombre douce sous le bloc et au contact des pieds
   const oc=mkCanvas(256,256),ox=oc.getContext('2d'),W2=BW+5,H2=BH+5,tch=(x,y,r,a)=>{const g=ox.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(20,10,4,${a})`);g.addColorStop(.35,`rgba(20,10,4,${a*.62})`);g.addColorStop(1,'rgba(20,10,4,0)');ox.fillStyle=g;ox.fillRect(0,0,256,256)};
   // sous une masse pareille, si près du sol, la clarté n'entre que par les bords : une pénombre à la forme du bloc, de plus en plus dense vers le centre
   {const d=ox.createImageData(256,256),L=Math.min(ph*1.5,BW*.42),f=t=>{t=Math.min(1,Math.max(0,(t+ph*.45)/L));return t*t*(3-2*t)};for(let j=0;j<256;j++)for(let i=0;i<256;i++){const q=(j*256+i)*4,X=BW/2-Math.abs((i+.5)/256-.5)*W2,Z=BH/2-Math.abs((j+.5)/256-.5)*H2;d.data[q]=18;d.data[q+1]=10;d.data[q+2]=4;d.data[q+3]=255*.30*f(X)*f(Z)}ox.putImageData(d,0,0)}
 
-  for(const i of[-1,1])for(const j of[-1,1])tch(128+i*(BW/2-pr*1.33)/W2*256,128+j*(BH/2-pr*1.33)/H2*256,pr*1.3/W2*256,.30);
-  const om=new T.Mesh(new T.PlaneGeometry(W2,H2),new T.MeshBasicMaterial({map:new T.CanvasTexture(oc),transparent:true,depthWrite:false}));om.rotation.x=-Math.PI/2;om.position.y=-this.HT+.035;om.renderOrder=1;G.add(om);this.ombreSol=om;this.jd.u.uBo.value.set(BW/2,BH/2,lev,this.HT);this.jd.u.uEn.value.set(BW/2-pr*1.33,BH/2-pr*1.33,pr*.31,poids);
+  for(const i of[-1,1])for(const j of[-1,1])tch(128+i*(BW/2-pr*1.40)/W2*256,128+j*(BH/2-pr*1.40)/H2*256,pr*1.3/W2*256,.30);
+  const om=new T.Mesh(new T.PlaneGeometry(W2,H2),new T.MeshBasicMaterial({map:new T.CanvasTexture(oc),/* peinte sur la natte avant que les pieds ne soient dessinés : elle ne passe pas devant leur pointe */blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,depthWrite:false}));pi.renderOrder=2;om.rotation.x=-Math.PI/2;om.position.y=-this.HT+.035;om.renderOrder=1;G.add(om);this.ombreSol=om;this.jd.u.uBo.value.set(BW/2,BH/2,lev,this.HT);this.jd.u.uEn.value.set(BW/2-pr*1.40,BH/2-pr*1.40,pr*.31,poids);this.tasser();
   this.bowls(G);this.bd=G;this.tb.add(G);this.ph.direct();this.place();
   const R=Math.max(BW,BH)/2+5+this.HT*.5,q=this.key.shadow.camera;q.left=q.bottom=-R;q.right=q.top=R;q.near=-24;q.far=60;q.updateProjectionMatrix();
   this.sync(this.a,{instant:1})}
