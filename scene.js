@@ -160,6 +160,8 @@ class Scene3D extends PickBase{
   const I2=(g,m,n,sh)=>{const o=new T.InstancedMesh(g,m,n);o.castShadow=!!sh;o.receiveShadow=!!sh;o.frustumCulled=false;o.count=0;this.tb.add(o);return o};
   const lisse=this.jd;lisse.vivre(this.mw,2.6,3,{pierre:'.10,.11,.16',nacre:1});lisse.vivre(this.mb,2.7,11,{pierre:'.5,.5,.55'});
   this.sl=new T.LatheGeometry(P.filter((_,i)=>i%2===0),26);{const p=this.sl.attributes.position,uv=this.sl.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)+.5,p.getZ(i)+.5)}
+  // celles des bols : petites, à demi cachées
+  this.sb=new T.LatheGeometry([0,2,5,7,8,9,11,14,16].map(i=>P[i]),20);{const p=this.sb.attributes.position,uv=this.sb.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)+.5,p.getZ(i)+.5)}
   this.ib=I2(g,this.mb,400,1);this.iw=I2(g,this.mw,400,1);
   const ao=mkCanvas(128,128),z=ao.getContext('2d'),gr=z.createRadialGradient(64,64,20,64,64,64);gr.addColorStop(0,'rgba(20,8,0,.8)');gr.addColorStop(.6,'rgba(20,8,0,.42)');gr.addColorStop(1,'rgba(20,8,0,0)');z.fillStyle=gr;z.fillRect(0,0,128,128);
   const ag=new T.PlaneGeometry(1.24,1.24);ag.rotateX(-Math.PI/2);this.io=I2(ag,new T.MeshBasicMaterial({map:new T.CanvasTexture(ao),transparent:true,depthWrite:false}),800);this.io.renderOrder=1}
@@ -259,7 +261,7 @@ class Scene3D extends PickBase{
    const ld=[[0,0],...[.5,.7,.9,1.1,1.3,1.5,1.7,1.9,2.05,2.16,2.23].map(r=>[r,.1247*(r*r-.25)]),[2.285,.64],[2.312,.672],[2.312,.70],[2.285,.728],[2.23,.737],[2.13,.74],[2.10,.76],[2.09,.85],[2.075,.885],[2.05,.90],[2.025,.89],[2.01,.86],[1.985,.72],[1.95,.655],[1.9,.60],[1.77,.525],[1.6,.45],[1.35,.40],[1.1,.37],[.6,.354],[0,.35]].map(p=>new T.Vector2(...p));/* tracé de dessous vers le dessus, comme le bol : sinon la face tourne le dos à la lumière et se fait de l'ombre */this.lg=new T.LatheGeometry(ld,72);{// taillé en pleine planche : le fil du bois le traverse tout droit
     const p=this.lg.attributes.position,u=this.lg.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,.31+p.getX(i)*.045,.2+p.getZ(i)*.13)}
    const t=new T.CanvasTexture(woodCanvas('noyer'));t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,.25);this.bm=new T.MeshPhysicalMaterial({map:t,color:0xa08a78,bumpMap:t,bumpScale:.35,roughness:.42,clearcoat:.34,clearcoatRoughness:.30,side:T.DoubleSide,envMapIntensity:.62});this.jd.vivre(this.bm,1.05,9,{bol:1});
-   const o=new T.Object3D;this.bs=[this.mb,this.mw].map((m,k)=>{const L=TAS[k],im=new T.InstancedMesh(this.sl,m,L.length);L.forEach((q,i)=>{poser(o,q);im.setMatrixAt(i,o.matrix)});im.castShadow=im.receiveShadow=true;im.userData.keep=1;return im});
+   const o=new T.Object3D;this.bs=[this.mb,this.mw].map((m,k)=>{const L=TAS[k],im=new T.InstancedMesh(this.sb,m,L.length);L.forEach((q,i)=>{poser(o,q);im.setMatrixAt(i,o.matrix)});im.castShadow=im.receiveShadow=true;im.userData.keep=1;return im});
    this.ls=[this.mb,this.mw].map(m=>{const im=new T.InstancedMesh(this.sl,m,60);im.count=0;im.castShadow=im.receiveShadow=true;im.userData.keep=1;im.frustumCulled=false;return im})}
   const X=this.BW*.65+3.1,Z=this.BH/2;const add=(g,x,z)=>{const m=new T.Mesh(g,this.bm);m.position.set(x,-this.HT,z);m.castShadow=m.receiveShadow=true;m.userData.keep=1;G.add(m);return m};
   // bol noir devant à droite, bol blanc au fond à gauche ; les prisonniers vont dans les couvercles
