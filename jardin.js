@@ -15,9 +15,9 @@ class Jardin{
   // l'air devant le Fuji : part des matins où la montagne se montre tout entière, mois par mois, trente-cinq ans de relevés de la ville de Fuji (1991-2025)
   {const V=[.600,.526,.407,.363,.302,.124,.099,.146,.272,.411,.539,.617],q=mo+(new Date().getDate()-15)/30,a=Math.floor(q),f=q-a;this.clair=V[(a+12)%12]*(1-f)+V[(a+13)%12]*f}
   this.met=Meteo.etat();this.nei=this.neige();
-  this.u={uPl:{value:this.met?this.met.pl:0},uT:{value:0},uF:{value:(this.oj=this.ombrage()).texture},uJa:{value:new T.Vector4(0,-30,512,420)},uV:{value:.6},uN:{value:1},uO:{value:new T.Vector4(999,0,0,0)},uR:{value:new T.Vector3(999,0,0)},uP:{value:new T.Vector3(999,0,0)},uA:{value:1},uG:{value:null},uGp:{value:new T.Vector4(0,9,-64,.62)},uPo:{value:new T.Vector4(0,1,0,1)},uBa:{value:1},uOm:{value:1},uMip:{value:0},tM:{value:null},uMa:{value:0},uMb:{value:new T.Vector4(1,1,1,1)},uMt:{value:1},uNu:{value:0},uCu:{value:0},uLs:{value:new T.Vector4(0,0,0,0)},uLn:{value:0},uCv:{value:new T.Vector2(999,999)},uBo:{value:new T.Vector4(5,5,3,5)},uEn:{value:new T.Vector4(999,999,1,0)},uEb:{value:new T.Vector4(999,999,1,0)},uBt:{value:this.taches()},uRa:{value:this.rayures()}};
+  this.u={uPl:{value:this.met?this.met.pl:0},uT:{value:0},uF:{value:(this.oj=this.ombrage()).texture},uJa:{value:new T.Vector4(0,-30,512,420)},uV:{value:.6},uN:{value:1},uP:{value:new T.Vector3(999,0,0)},uA:{value:1},uG:{value:null},uGp:{value:new T.Vector4(0,9,-64,.62)},uPo:{value:new T.Vector4(0,1,0,1)},uBa:{value:1},uOm:{value:1},uMip:{value:0},tM:{value:null},uMa:{value:0},uMb:{value:new T.Vector4(1,1,1,1)},uMt:{value:1},uNu:{value:0},uCu:{value:0},uLs:{value:new T.Vector4(0,0,0,0)},uLn:{value:0},uCv:{value:new T.Vector2(999,999)},uBo:{value:new T.Vector4(5,5,3,5)},uEn:{value:new T.Vector4(999,999,1,0)},uEb:{value:new T.Vector4(999,999,1,0)},uBt:{value:this.taches()},uRa:{value:this.rayures()}};
   this.rt=Jardin.ecran(new T.WebGLRenderTarget(1024,768,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}));this.u.uG.value=this.rt.texture;
-  this.he=new Heure(this);this.oi={t0:14,d:9,on:0};this.pe={t0:26,on:0};this.bati();this.luminaires();this.finirSalle();this.he.teinterTout(this.G,false);this.dehors()}
+  this.he=new Heure(this);this.pe={t0:26,on:0};this.bati();this.luminaires();this.finirSalle();this.he.teinterTout(this.G,false);this.dehors()}
  // une cible traitée comme l'écran (mêmes couleurs, même rendu) : les programmes graphiques ne sont compilés qu'une fois.
  // L'image y est donc en sRVB : les shaders qui la lisent la remettent en lumière linéaire (lum)
  static ecran(t){if(Jardin.hdr)t.texture.type=THREE.HalfFloatType;else{t.texture.colorSpace=THREE.SRGBColorSpace;t.isXRRenderTarget=true}return t}
@@ -35,12 +35,11 @@ class Jardin{
   const y=mkCanvas(S,S),z=y.getContext('2d');z.fillStyle='#000';z.fillRect(0,0,S,S);z.lineCap='round';for(let i=0;i<90;i++){z.strokeStyle=z.fillStyle=`rgba(0,0,255,${.25+hash(i,50)*.6})`;const X=hash(i,51)*S,Y=hash(i,52)*S;if(i%6){z.beginPath();z.arc(X,Y,.35+hash(i,53)*.6,0,7);z.fill()}else{const a=hash(i,54)*6.3,l=4+hash(i,55)*10;z.lineWidth=.6;z.beginPath();z.moveTo(X,Y);z.quadraticCurveTo(X+Math.cos(a+.7)*l*.6,Y+Math.sin(a+.7)*l*.6,X+Math.cos(a)*l,Y+Math.sin(a)*l);z.stroke()}}
   x.globalCompositeOperation='lighter';x.drawImage(y,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
  // l'ombre du jardin dans la pièce : rouge = ce qui arrête le soleil, vert = à quelle hauteur, alpha = les bambous seuls. Elle est calculée
- // d'après les vraies plantes (Paysage.ombreSalle). Bleu : une grue vue de dessous. Au départ, il n'y a que la grue
- ombrage(){const T=THREE,t=new T.WebGLRenderTarget(1024,1024,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthBuffer:false}),c=mkCanvas(256,256),x=c.getContext('2d'),q=mkCanvas(32,32),y=q.getContext('2d'),g=mkCanvas(256,256),z=g.getContext('2d');
-  x.fillStyle='#fff';x.translate(128,128);x.scale(102,102);Grue.ombre(x);y.imageSmoothingQuality=z.imageSmoothingQuality='high';const m=mkCanvas(64,64),w=m.getContext('2d');w.imageSmoothingQuality='high';w.drawImage(c,0,0,64,64);z.drawImage(m,0,0,256,256);this.grue=new T.CanvasTexture(g);this.grue.flipY=false;return t}
+ // d'après les vraies plantes (Paysage.ombreSalle).
+ ombrage(){return new THREE.WebGLRenderTarget(1024,1024,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,depthBuffer:false})}
  // glsl commun : le vent, l'ombre portée des feuillages, d'un oiseau ou d'un pétale, et la baie vue en reflet
  static get glsl(){return Jardin.brut.replace('LUM',Jardin.lum('c')).replace('BAIE','112.')}
- static brut=`uniform float uMip,uT,uV,uN,uA,uLa,uFe,uBa,uOm;uniform vec4 uPo,uBo,uMb,uEn,uEb;uniform float uMa,uMt,uNu,uCu,uLn;uniform vec4 uLs;uniform vec2 uCv;uniform sampler2D tM;uniform sampler2D uBt,uRa,uSl;uniform vec2 uDi;uniform vec4 uJa;uniform vec3 uDe;uniform sampler2D uF;uniform vec4 uO;uniform vec3 uR,uP;uniform sampler2D uG;uniform vec4 uGp;varying vec3 vWP;
+ static brut=`uniform float uMip,uT,uV,uN,uA,uLa,uFe,uBa,uOm;uniform vec4 uPo,uBo,uMb,uEn,uEb;uniform float uMa,uMt,uNu,uCu,uLn;uniform vec4 uLs;uniform vec2 uCv;uniform sampler2D tM;uniform sampler2D uBt,uRa,uSl;uniform vec2 uDi;uniform vec4 uJa;uniform vec3 uDe;uniform sampler2D uF;uniform vec3 uP;uniform sampler2D uG;uniform vec4 uGp;varying vec3 vWP;
 float vent(float x){return (sin(uT*.62+x*.021)*.62+sin(uT*1.55+x*.063)*.26+sin(uT*2.9+x*.17)*.08)*uV;}
 // en mouvement, le sol, le goban, ses pieds, les bols et leurs couvercles tiennent leur ombre de la carte de lumière (photo.js) : douce comme sur la photo
 // lieu : la place d'un point sur cette carte. Le sol et les plats y sont vus de face ; un pied ou le ventre d'un bol, déroulés en disque, du col au centre
@@ -74,9 +73,6 @@ vec4 plantes(vec3 p){return plantes(p,0.);}
 // la maison : le soleil n'entre que par la baie. Autour de cette tache claire, il ne reste que la lumière du ciel et du papier
 float maison(vec3 p){if(uDi.y<.05||p.z<-62.)return 1.;float t=(p.z+62.)/uDi.y,f=.9+t*.011;vec2 h=vec2(p.x-t*uDi.x,p.y+t);
  return smoothstep(-f,f,85.-abs(h.x))*smoothstep(-f,f,BAIE-h.y);}
-// la grue : sa silhouette, projetée par le soleil. Une aile levée porte son ombre plus loin : penchée dans son virage, elle s'étire sur les nattes
-float grue(vec3 p){if(uO.x>900.)return 0.;vec2 o=p.xz+(p.y+1.9)*uDi-uO.xy;float c=cos(uO.z),n=sin(uO.z);float l=c*o.x+n*o.y,x=n*o.x-c*o.y,g=x<0.?-1.:1.,a=uO.w-g*(c<0.?-1.:1.)*.5;
- float w=x*g/max(.3,cos(a)+g*sin(a)*dot(uDi,vec2(n,-c)));o=vec2(l-w*sin(a)*dot(uDi,vec2(c,n)),-g*w)/54.;return textureLod(uF,o+.5,0.).b*step(max(abs(o.x),abs(o.y)),.5);}
 // les lanternes : deux andon posés sur les nattes (centre, demi-largeur, hauteur) et deux lanternes rondes sous l'avant-toit. La distance du rayon à chacune
 // donne l'ombre, et l'éloignement son flou
 float andon(vec3 p,vec2 c,float a,float h){float y=max(0.,h-p.y);vec2 d=-uDi*y,v=c-p.xz;float t=clamp(dot(v,d)/max(dot(d,d),1e-4),0.,1.);vec2 e=abs(v-t*d);float f=.12+t*y*.008;return smoothstep(a+f,a-f,max(max(e.x,e.y),(e.x+e.y)*.78));}
@@ -92,7 +88,7 @@ float lueur(vec3 p,vec2 c,float k){vec2 d=c-p.xz;float h=9.*k,e=lueur0(p,c,k);
 // hors de la tache de soleil, la lumière vient du papier et du ciel, de partout à la fois : aucune ombre nette n'y survit
 /* dense, un feuillage laisse encore passer mille éclats : l'ombre y est moins noire */
 float ombreV(vec3 p){vec2 q=p.xz+p.y*uDi;float s=1.;
- if(uFe>0.){float m=maison(p);if(m>0.)m*=(1.-plantes(p).r*(.88-.34*smoothstep(.45,1.,plantes(p,6.).r)))*(1.-.72*grue(p))*(1.-.92*lanternes(p));s=(1.+.20*uFe)*(1.-uA*uFe*.67*(1.-m));}
+ if(uFe>0.){float m=maison(p);if(m>0.)m*=(1.-plantes(p).r*(.88-.34*smoothstep(.45,1.,plantes(p,6.).r)))*(1.-.92*lanternes(p));s=(1.+.20*uFe)*(1.-uA*uFe*.67*(1.-m));}
  s*=1.-.34*(1.-smoothstep(uP.z*.3,uP.z+.001,length((q-uP.xy)*vec2(1.,1.5))));
  return s*uN*mix(1.,mix(.5,.10,uLa),smoothstep(mix(34.,17.,uLa),mix(120.,82.,uLa),length(q)));}
 vec3 baie(vec3 p,vec3 r,float f){if(r.z>-.03)return vec3(0.);float t=(-62.-p.z)/r.z;vec2 h=p.xy+t*r.xy;if(t>420.||abs(h.x)>100.)return vec3(0.);
@@ -100,7 +96,6 @@ vec3 baie(vec3 p,vec3 r,float f){if(r.z>-.03)return vec3(0.);float t=(-62.-p.z)/
  m*=smoothstep(.8,2.2+f*.5,abs(fract(h.x/42.)-.5)*42.);
  float w=vent(h.x);vec3 g=p+r*((-215.-p.z)/r.z)-uGp.xyz;vec2 v=g.xy/(-g.z)/vec2(uGp.w*1.3333,uGp.w);v.x+=w*.012*max(0.,v.y+.6);
  vec3 c=textureLod(uG,clamp(.5+.5*v,.01,.99),f*.32).rgb;c=LUM;c=mix(c,vec3(1.,.985,.95)*.95*uDe,smoothstep(1.,1.5,v.y)*.8)*mix(1.15,1.7,uLa);
- vec2 gv=(h-uR.xy)/vec2(cos(uO.z)<0.?-24.:24.,24.*(.30+.45*abs(uR.z)));c*=1.-.75*textureLod(uF,gv+.5,1.+f*.3).b*step(max(abs(gv.x),abs(gv.y)),.5);
  return c*m*uBa;}
 `;
  // rend un matériau sensible au jardin. k : force du reflet, f : flou du reflet
@@ -191,18 +186,11 @@ iblIrradiance*=am;radiance*=sv;clearcoatRadiance*=sv;}`.replace('REBOND',o=>Jard
  neige(){const m=this.met;return m&&m.sol!=null?m.sol:this.sai==='hiver'}
  // le temps change. La lumière suit aussitôt ; si la neige arrive ou fond, le jardin est replanté
  temps(){this.met=Meteo.etat();this.u.uPl.value=this.met?this.met.pl:0;const n=this.neige();if(n!==this.nei){this.nei=n;this.replanter()}this.he.maj(true)}
- replanter(){const D=this.D,p=this.pay;this.G.remove(D,this.pet);const j=x=>{for(const k of['map','normalMap'])if(x[k])x[k].dispose();x.dispose()};if(this.pet){this.pet.geometry.dispose();j(this.pet.material)}D.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();for(const m of[].concat(o.material||[]))j(m)});for(const v of Object.values(p))if(v&&v.isTexture)v.dispose();p.rs.dispose();if(p.ht)p.ht.dispose();this.chu=null;this.oi.on=0;this.oi.t0=this.t+14;this.u.uO.value.x=this.u.uR.value.x=999;this.dehors();this.pris=this.omb=0;this.voir(this.el==null?.9:this.el,this.sc.h||800)}
+ replanter(){const D=this.D,p=this.pay;this.G.remove(D,this.pet);const j=x=>{for(const k of['map','normalMap'])if(x[k])x[k].dispose();x.dispose()};if(this.pet){this.pet.geometry.dispose();j(this.pet.material)}D.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();for(const m of[].concat(o.material||[]))j(m)});for(const v of Object.values(p))if(v&&v.isTexture)v.dispose();p.rs.dispose();if(p.ht)p.ht.dispose();this.chu=null;this.dehors();this.pris=this.omb=0;this.voir(this.el==null?.9:this.el,this.sc.h||800)}
  dehors(){const T=THREE,D=this.D=new T.Group;this.G.add(D);const nei=this.nei,aut=this.cal.cer==='roux'||this.cal.era==='roux',pri=this.cal.cer==='fleur',C=h=>new T.Color(h),u=this.u;
   this.pay=new Paysage(this,D);
-  // oiseaux : deux ailes qui battent
-  // des grues : corps blanc, long cou, pattes tendues, bouts d'ailes noirs
-  const og=new T.BufferGeometry,ov=[],oc=[],tr=(c,...p)=>{for(const q of p){ov.push(...q);const k=C(q[3]!=null?q.pop():c);oc.push(k.r,k.g,k.b)}},tq=(c,a,b,d,e)=>{tr(c,a.slice(),b.slice(),d.slice());tr(c,a.slice(),d.slice(),e.slice())};
-  {const n=6,P=[[-3.6,.05],[-2.4,.5],[-.6,.85],[1.2,.62],[2.2,.24],[4.6,.16],[5.4,.24],[6.7,.02]],pt=(i,j)=>{const a=j/n*6.283;return[Math.cos(a)*P[i][1],Math.sin(a)*P[i][1]+(i>3?(i-3)*.10:0),P[i][0]]};for(let i=0;i<P.length-1;i++)for(let j=0;j<n;j++){const l=Math.sin((j+.5)/n*6.283)>0?0xffffff:0xaeb9c2;tq(i===3||i===4?0x34363a:i===6?0xc9b27a:l,pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1))}
-   // l'aile : couvertures blanches, rémiges primaires blanches au bout, secondaires noires à l'arrière
-   for(const s of[-1,1]){tq(0xf8fafc,[s*.4,.5,1.4],[s*3.4,.62,1.9],[s*3.3,.55,-.7],[s*.4,.42,-.9]);tq(0xeef2f5,[s*3.4,.62,1.9],[s*6.6,.55,1.5],[s*6.4,.5,-.6],[s*3.3,.55,-.7]);for(let i=0;i<9;i++){const X=.45+i*.67;tq(0x232427,[s*X,.43,-.66],[s*(X+.70),.45,-.66],[s*(X+.74),.40,-2.30+i*.06],[s*(X-.06),.40,-2.42+i*.06])}
-    for(let i=0;i<7;i++){const z=1.45-i*.34,a=.05+i*.21,l=4.3-i*.30;tq(i%2?0xc6cdd3:0xdfe4e8,[s*6.4,.54,z],[s*6.35,.52,z-.42],[s*(6.4+Math.cos(a)*l),.44,z-.36-Math.sin(a)*l],[s*(6.4+Math.cos(a)*l*.94),.46,z-.02-Math.sin(a)*l*.92])}tr(0x3a3530,[s*.2,-.1,-3],[s*.34,-.1,-3],[s*.26,-.2,-7])}tr(0xc8382a,[-.2,.72,5.1],[.2,.72,5.1],[0,.76,5.9])}
-  og.setAttribute('position',new T.Float32BufferAttribute(ov,3));og.setAttribute('color',new T.Float32BufferAttribute(oc,3));
-  this.vol=[...Array(5)].map((_,k)=>{const m=new T.Mesh(og,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false}));m.ba={value:0};m.material.onBeforeCompile=q=>{q.uniforms.uBt2=m.ba;q.vertexShader='uniform float uBt2;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float w=max(0.,abs(position.x)-.4),a=uBt2*(.55+.035*w);transformed.x=sign(position.x)*(min(abs(position.x),.4)+w*cos(a));transformed.y+=w*sin(a);}')};m.material.customProgramCacheKey=()=>'grue';m.visible=false;m.frustumCulled=false;m.scale.setScalar(k?.92:1.05);D.add(m);return m});
+  // les grues, haut dans le ciel (grue.js)
+  {const v=this.vol,t0=v?v.t0:8,g=this.vol=new Vol(this);if(v)v.dispose();g.t0=Math.max(t0,this.t+4)}
   // saison : neige, pétales ou feuilles qui descendent dehors
   if(aut&&!nei)this.feuillage(D);
   this.flo=null;if(nei||pri){this.flo=new Flocons(this,pri&&!nei);this.chu=this.flo.o;D.add(this.chu)}
@@ -249,7 +237,7 @@ void main(){float P=(o.y-r.y)/(4.5+3.*r.x)+5.+9.*r.z,t=fract(uT/P+r.x*7.+r.w)*P,
  // photographie le jardin depuis le seuil : c'est lui que reflètent l'eau, les pierres et les bols
  photo(r){const c=new THREE.PerspectiveCamera(2*Math.atan(this.u.uGp.value.w)*57.29578,1.3333,1,1700),p=this.u.uGp.value,g=this.G.visible,d=this.D.visible,e=this.pay.oEau;c.position.set(p.x,p.y,p.z);c.lookAt(p.x,p.y,-500);c.updateMatrixWorld();this.G.visible=this.D.visible=true;if(!this.omb){this.omb=1;this.pay.ombres(r,this.sc.s);this.pay.hauteurs(r,this.sc.s);this.pay.ombreSalle(r,this.sc.s)}e.visible=false;const o=r.getRenderTarget();this.u.uG.value=null;r.setRenderTarget(this.rt);r.render(this.sc.s,c);r.setRenderTarget(o);this.u.uG.value=this.rt.texture;e.visible=true;this.G.visible=g;this.D.visible=d;this.pris=1}
  // ce qui est loin n'est dessiné que si l'œil peut le voir
- voir(el,h){this.G.visible=el<1;this.D.visible=el<.62&&!!this.pay.pret;this.el=el;if(this.pay.luc)this.pay.luc.material.uniforms.uH.value=h*1.6;if(this.flo)this.flo.regler(this.sc,h);else if(this.chu)this.chu.material.uniforms.uH.value=h*1.6}
+ voir(el,h){this.vol.regler(this.sc);this.G.visible=el<1;this.D.visible=el<.62&&!!this.pay.pret;this.el=el;if(this.pay.luc)this.pay.luc.material.uniforms.uH.value=h*1.6;if(this.flo)this.flo.regler(this.sc,h);else if(this.chu)this.chu.material.uniforms.uH.value=h*1.6}
  // une image d'ambiance : dt en secondes, R = demi-largeur du goban
  // le décor s'arrête : un flocon, une goutte ou une feuille ne reste jamais suspendu en l'air
  tombe(v){if(this.plu)this.plu.visible=v>.01&&this.u.uPl.value>0;if(this.flo)this.flo.u.uVi.value=v;else if(this.chu)this.chu.visible=v>.01}
@@ -258,13 +246,7 @@ void main(){float P=(o.y-r.y)/(4.5+3.*r.x)+5.+9.*r.z,t=fract(uT/P+r.x*7.+r.w)*P,
   // en hiver, la neige alterne avec des éclaircies
   {/* ce qui tombe : ne paraît que si le temps s'écoule */const v=this.vie=Math.min(1,Math.max(0,(this.vie??0)+(this.va||1)*dt/1.2));this.tombe(v)}if(mt){this.beau=Math.max(0,1-mt.nu*1.3);if(this.chu&&this.nei)this.chu.material.uniforms.uOp.value=mt.ne?.45+.55*mt.ne:0}else if(!this.nei)this.beau=1;else{const v=Math.sin(t*.028+1.1);this.beau=Math.min(1,Math.max(0,v*2.2+.6));if(this.chu)this.chu.material.uniforms.uOp.value=1-this.beau}
   if(this.sc.pou)this.sc.pou.pas();
-  // oiseaux : ils traversent le ciel, et l'ombre du premier passe sur la pièce
-  const o=this.oi;if(!o.on&&t>o.t0&&!this.he.nuit){o.on=1;o.s=hash(o.t0|0,3)<.5?1:-1;o.y=26+hash(o.t0|0,5)*24;o.n=2+(hash(o.t0|0,7)*4|0);{const v=hash(o.t0|0,9)-.5;o.b=v>0?R*.4+8+v*14:-26+v*10}/* à côté du plateau : l'aile l'effleure, et la silhouette se lit sur les nattes */o.h=hash(o.t0|0,17)<.6;if(o.h)o.n=1;/* un vol sur deux, à peu près, passe assez haut pour que le soleil porte son ombre dans la pièce, par la baie */o.g=.1+hash(o.t0|0,11)*.4}
-  if(o.on){const k=(t-o.t0)/o.d,bat=q=>Math.sin(t*9+q*1.7)*(.35+.65*Math.max(0,Math.sin(t*1.3+q)));if(k>=1){o.on=0;o.t0=t+18+hash(t|0,13)*26;u.uO.value.x=999;u.uR.value.x=999;for(const m of this.vol)m.visible=false}
-   else{this.vol.forEach((m,q)=>{m.visible=q<o.n;const r=q?(q%2?1:-1)*Math.ceil(q/2):0;m.position.set(o.s*(-330+660*k-Math.abs(r)*17),o.y+Math.sin(k*5+q)*7+k*18-Math.abs(r)*2,-205-r*9);m.rotation.set(0,o.s*Math.PI/2+.15,o.s*.12);m.scale.setScalar(o.h?2.3:q?.92:1.05);m.ba.value=bat(q)*.75+.12});
-    if(o.h){// l'oiseau est exactement sur le rayon qui va de son ombre au soleil
-     const X=o.s*(k-.5)*o.d*48,Z=o.b+X*o.g,A=o.s>0?Math.atan(o.g):Math.PI+Math.atan(o.g),D=u.uDi.value,y=165+Math.sin(k*5)*5,m=this.vol[0];m.position.set(X-(y+1.9)*D.x,y,Z-(y+1.9)*D.y);m.rotation.set(0,Math.PI/2-A,-o.s*.5);u.uO.value.set(X,Z,A,m.ba.value*.75)}
-    u.uR.value.set(o.s*(-100+200*k),44+Math.sin(k*5)*7+k*12,bat(0))}}
+  if(this.D.visible)this.vol.pas(t);
   // un pétale, ou une feuille
   const p=this.pe;if(!p.on&&t>p.t0){p.on=1;p.a=hash(p.t0|0,21);p.x=(p.a<.5?-1:1)*(R+4+p.a*5);p.z=(hash(p.t0|0,23)-.5)*R*1.6}
   if(p.on){const k=t-p.t0,h=Math.max(0,19-k*2.3),m=this.pet,l=Math.min(1,h/4);m.visible=k<34;const x=p.x-9*Math.min(1,k/8.3)*Math.sign(p.x)*-.4+Math.sin(k*1.7)*2.2*l,z=p.z-16+16*Math.min(1,k/8.3)+Math.cos(k*1.3)*1.6*l;m.position.set(x,PIECE.sol+.06+h,z);m.rotation.set(-Math.PI/2+Math.sin(k*2.1)*.8*l,Math.cos(k*1.6)*.7*l,p.a*6+k*.5*l);m.material.opacity=1-Math.max(0,(k-30)/4);
