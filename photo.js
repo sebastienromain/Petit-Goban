@@ -10,7 +10,7 @@
    reste affichée le temps que la nouvelle photo ait déjà ses ombres.
    Une pierre jouée n'interrompt rien : on ajoute à la photo la différence entre deux images directes, le temps que la suivante se fasse. */
 class Photo{
- static PAUSE=260;static REPRISE=130;static VOILE=340;static CYCLES=33;
+ static PAUSE=260;static REPRISE=130;static VOILE=480;static CYCLES=33;
  constructor(sc){this.sc=sc;this.on=true;this.et=0;this.n=0;this.ech=1;this.ej=1;this.epo=1;this.tb=0;this.age=0;this.nM=0;const T=THREE,r=sc.r,x=r.extensions,gl=r.getContext();this.ok=false;
   if(!r.capabilities.isWebGL2)return;const f32=x.has('EXT_color_buffer_float')&&x.has('EXT_float_blend');if(!x.has('EXT_color_buffer_float')&&!x.has('EXT_color_buffer_half_float'))return;this.tAcc=f32?T.FloatType:T.HalfFloatType;this.f32=f32;
   // essai réel : certains appareils annoncent ce qu'ils ne savent pas dessiner
@@ -147,6 +147,7 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
  c=c*.985+vec3(.0085,.0075,.006);c+=(r*.8+rc*.45)*(.008+.040*sqrt(l)*(1.-l)*(1.-.35*l))*(1.-.45*uKid);
  gl_FragColor=vec4(c,1.);gl_FragDepth=uDp>.5?textureLod(tD,vU,0.).r:1.;}`,{depthTest:true,depthWrite:true,depthFunc:T.AlwaysDepth});
   this.mA=M({tS:n(),uK:V(1),uGr:V(0)},'varying vec2 vU;uniform sampler2D tS;uniform float uK,uGr;void main(){vec4 c=clamp(texelFetch(tS,ivec2(gl_FragCoord.xy),0),vec4(0.),vec4(60.));if(!(c.r+c.g+c.b>=0.))c=vec4(0.,0.,0.,1.);float r=fract(sin(dot(gl_FragCoord.xy+uGr,vec2(12.9898,78.233)))*43758.5453)-.5;gl_FragColor=c*(1.+r*.004)*uK;}',{blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,transparent:true});
+  this.mE=M({tS:n()},'varying vec2 vU;uniform sampler2D tS;void main(){vec4 c=textureLod(tS,vU,0.);if(!(c.r+c.g+c.b+c.a>=0.&&c.r+c.g+c.b<1e4))c=vec4(0.);gl_FragColor=c;}',{blending:T.CustomBlending,blendSrc:T.ConstantAlphaFactor,blendDst:T.OneMinusConstantAlphaFactor,blendSrcAlpha:T.ConstantAlphaFactor,blendDstAlpha:T.OneMinusConstantAlphaFactor,transparent:true});
   this.mC=M({tS:n(),tT:n(),uK:V(0)},'varying vec2 vU;uniform sampler2D tS,tT;uniform float uK;void main(){vec4 c=textureLod(tS,vU,0.);if(uK>.5)c.rgb=max(vec3(0.),c.rgb-textureLod(tT,vU,0.).rgb);gl_FragColor=c;}');
   // uMx : pour les repères, posés à fleur du bois. L'image de travail est plus petite que l'écran : on garde le plus lointain des points voisins,
   // sinon le bois recouvre le repère une ligne sur deux
@@ -161,7 +162,7 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
   else if(e===this.ef||this.et===1||this.et===2||this.et===3&&!this.appris)return;
   this.ef=e;for(const k of['V','Z','Y'])this.oter(k);const w=s.x*e,h=s.y*e;this.V=this.cible(w,h,{s:w*h>1.7e6?2:4,p:1})}
  oter(k){const t=this[k];if(t){if(t.depthTexture)t.depthTexture.dispose();t.dispose();this[k]=null}}
- jeter(){for(const k of['O','V','h','I','Z','Y','P','Q','T','F','R','K','J'])this.oter(k)}
+ jeter(){for(const k of['O','V','h','I','Z','Y','P','Q','T','F','R','K','J','Je'])this.oter(k)}
  // la lumière apprise sort de la photo en cours avant qu'on ne la quitte
  apprendre(){if(this.et===3&&this.appris)return;if(this.et===2||this.et===3&&this.touche){this.et=2;this.figer();this.et=3;this.y=0;this.su=0}this.unis();this.u.uM.value.z=0;if(!this.su)this.passe(this.mG,this.G);
   // et la photo devient la première image du mouvement
@@ -260,8 +261,8 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
   tuile(0,512,256,128,B,K/2,[0,y,H+2],[0,y,0],[0,1,0]);tuile(256,512,256,128,B,K/2,[0,y,-H-2],[0,y,0],[0,1,0]);
   tuile(512,512,256,128,H,K/2,[B+2,y,0],[0,y,0],[0,1,0]);tuile(768,512,256,128,H,K/2,[-B-2,y,0],[0,y,0],[0,1,0]);
   // les pieds, puis le ventre des bols et le dessous des couvercles : déroulés à leur place par le sommet lui-même
-  const plein=(n,x,w,...L)=>{montre(...L);cu.value=n;for(const o of L){o.fr=o.frustumCulled;o.frustumCulled=false;for(const e of o.children)e.visible=false}t.viewport.set(0,0,1024,1024);cadre(x,640,w,128);r.setRenderTarget(t);r.render(s,c);cu.value=0;for(const o of L){o.frustumCulled=o.fr;for(const e of o.children)e.visible=true}};
-  plein(1,0,512,pi);plein(2,512,256,b1,b2);plein(3,768,256,l1,l2)}
+  const plein=(n,x,w,y,...L)=>{montre(...L);cu.value=n;for(const o of L){o.fr=o.frustumCulled;o.frustumCulled=false;for(const e of o.children)e.visible=false}t.viewport.set(0,0,1024,1024);cadre(x,y,w,128);r.setRenderTarget(t);r.render(s,c);cu.value=0;for(const o of L){o.frustumCulled=o.fr;for(const e of o.children)e.visible=true}};
+  plein(1,0,512,640,pi);plein(2,512,256,640,b1,b2);plein(3,768,256,640,l1,l2);plein(4,512,256,768,b1,b2)}
   // et ce que l'on voit d'en haut : l'intérieur des bols, les prisonniers
   // (des pierres simplifiées y suffisent : la carte n'en garde que la lumière)
   if(part!==1)[[b1,E,1],[b2,E,-1],[l1,C,1],[l2,C,-1]].forEach(([o,q,k],i)=>{if(part&&i<2)return;montre(o);const pe=o.children.filter(e=>e.geometry===sc.sg);for(const e of pe)e.geometry=sc.sl;tuile(i*128,768,128,128,2.95,2.95,[q.x*k,3.5,q.y*k],[q.x*k,-1.9,q.y*k],[0,0,-1]);for(const e of pe)e.geometry=sc.sg});
@@ -285,13 +286,13 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
  // une passe de pose : lampe, ciel, lampe, ciel, appoint
  poser(){const sc=this.sc,r=sc.r,n=this.n,c=n%5,cy=n/5|0,m=c===4?3:c%2?1:2,i=m===3?cy:cy*2+(c>1?1:0),o=sc.io.visible,s=sc.ombreSol,u=sc.jd.u,T=u.uT.value;sc.io.visible=false;if(s)s.visible=false;
   this.lampe(m,i);r.shadowMap.needsUpdate=true;this.rendre(this.F,1,this.oeil(i,m));const a=this.mA.uniforms;a.tS.value=this.F.texture;a.uGr.value=n%97;this.passe(this.mA,m===1?this.K:this.R);m===1?this.nK++:this.nR++;this.cartographier(m);sc.io.visible=o;if(s)s.visible=true;this.lampe(0);this.n++}
- unis(){const u=this.u,sc=this.sc,c=sc.cam,t=x=>x?x.texture:null,k=Photo.CYCLES,cy=this.n/5;u.tV.value=t(this.et===0&&this.nT&&this.A?this.A:this.V);u.tW.value=t(this.A);u.tY.value=t(this.Y);u.tD.value=this.V.depthTexture;u.tZ.value=t(this.Z);u.tR.value=t(this.R);u.tK.value=t(this.K);u.tP.value=t(this.P);u.tQ.value=t(this.Q);u.tJ.value=t(this.J);u.tH.value=t(this.h);u.tG.value=t(this.G);u.tL.value=t(this.L);if(this.J){u.tC.value=this.J.depthTexture;u.uTx.value.set(1/this.J.width,1/this.J.height)}u.uNF.value.set(c.near,c.far);u.uNr.value=this.et===3&&(this.niv>0||this.W*this.H>2.2e6)?12:24;
-  u.uI.value.multiplyMatrices(c.matrixWorld,c.projectionMatrixInverse);const s=Math.min(1,Math.max(0,(cy-2)/12),(performance.now()-(this.t0||0))/700),y=this.et===1?Math.max(this.plein?Math.min(1,cy/5):0,s*s*(3-2*s)):this.y||0;this.y=y;
+ unis(){const u=this.u,sc=this.sc,c=sc.cam,t=x=>x?x.texture:null,k=Photo.CYCLES,cy=this.n/5;u.tV.value=t(this.et===0&&this.nT&&this.A?this.A:this.V);u.tW.value=t(this.A);u.tY.value=t(this.Y);u.tD.value=this.V.depthTexture;u.tZ.value=t(this.Z);u.tR.value=t(this.R);u.tK.value=t(this.K);u.tP.value=t(this.P);u.tQ.value=t(this.Q);u.tJ.value=t(this.Je);u.tH.value=t(this.h);u.tG.value=t(this.G);u.tL.value=t(this.L);if(this.J){u.tC.value=this.J.depthTexture;u.uTx.value.set(1/this.J.width,1/this.J.height)}u.uNF.value.set(c.near,c.far);u.uNr.value=this.et===3&&(this.niv>0||this.W*this.H>2.2e6)?12:24;
+  u.uI.value.multiplyMatrices(c.matrixWorld,c.projectionMatrixInverse);/* la nouvelle photo ne se montre que déjà propre, et se fond sans marche : on ne doit jamais la voir se calculer */const s=Math.min(1,cy>=k?1:Math.max(0,(cy-4)/Math.max(1,Math.min(14,k-4))),(performance.now()-(this.t0||0))/800),y=this.et===1?Math.max(this.plein?Math.min(1,cy/5):0,s*s*(3-2*s)):this.y||0;this.y=y;
   // seules les séries complètes comptent : une série entamée fausserait l'équilibre des lumières
   u.uSc.value.set(1/Math.max(1,this.nR),1/Math.max(1,this.nK));u.uM.value.set(this.et?1:0,y,this.et>1?this.et-1:0,this.dec&&this.J?1:0);u.uPx.value.set(1/this.W,1/this.H);{const y=ST_R/(Math.tan(c.fov*.0087266)*2*Math.max(1,sc.dist||30));u.uRay.value.set(y/c.aspect,y)}u.uBg.value.copy(sc.s.background||new THREE.Color(0));
   const v=sc.vk,b=v==='estampe'?0:v==='jardin'||v==='seance'?.35:1;this.fl=this.et?Math.min(1,(this.fl||0)+.04):0;u.uFl.value=b*this.fl*Math.min(this.H*.012,14);u.uKid.value=sc.kid?1:0;const l=this.look;u.uLk.value.set(l.co,l.sa+(sc.kid?.14:0));u.uEx.value=l.ex*(1+.12*(sc.jd.he.e?sc.jd.he.e.la:0))}
  // tous les effets se préparent d'avance, pendant que l'on choisit sa partie : aucun à-coup au premier geste
- chauffer(){const r=this.sc.r;for(const m of[this.mI,this.mB,this.mG,this.mL,this.mY,this.mT,this.mP,this.mA,this.mC,this.mD,this.mM,this.mF]){r.setRenderTarget(m===this.mF?null:this.V);this.q.material=m;r.compile(this.fs,this.fc)}r.setRenderTarget(null)}
+ chauffer(){const r=this.sc.r;for(const m of[this.mI,this.mB,this.mG,this.mL,this.mY,this.mT,this.mP,this.mA,this.mC,this.mE,this.mD,this.mM,this.mF]){r.setRenderTarget(m===this.mF?null:this.V);this.q.material=m;r.compile(this.fs,this.fc)}r.setRenderTarget(null)}
  /* la carte graphique dit elle-même combien de temps lui prend chaque image. Quand elle peine, la vue de travail rétrécit d'un cran ;
     dès qu'elle a de la marge, elle regrandit. La reconstruction temporelle rend le changement invisible.
     Sans chronomètre, on regarde l'intervalle entre deux images, et l'on remonte plus prudemment */
@@ -321,11 +322,13 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
   else if(this.et===2){this.u.uJ.value.set(0,0);if(this.vieux){this.vieux=0;r.shadowMap.needsUpdate=true;this.lampe(0,0,1);this.rendre(this.V,1);this.lampe(0);this.reperer()}if(!an){if(t-this.tb>Photo.PAUSE)this.commencer();else this.plusTard(Photo.PAUSE-(t-this.tb)+20)}}
   const N=Photo.CYCLES*5;let fini=true;
   if(this.et===1&&this.n<N){fini=false;/* un doigt sur l'écran : la photo se tait, la carte graphique est libre au moment où la pierre tombe */if(sc.doigt){this.tp=0;return this.plusTard(60)}this.rythme(t);if(!this.et)return sc.dirty();for(let k=0;k<this.pp;k++){this.poser();if(this.n%5===0&&k>=this.pp-5)break}if(this.n%5){sc.dirty();return}}
-  if(this.voile){if(this.voile===1)this.voile=t;if(this.net)this.cacher(1);if(this.et===1&&this.n<40&&t-this.voile<Photo.VOILE)return sc.dirty();this.voile=0;this.plein=this.et===1&&this.n>=10?1:0}
-  if((this.et===1||this.et===3)&&this.dec&&(t-(this.tj||0)>(sc.vif?12:30)||!this.J)){this.tj=t;const g=sc.vk==='jardin'||sc.vk==='seance'||sc.vk==='estampe'||sc.vk==='vitrine'?1:.5,k=Math.max(.42,this.ej*this.dj*g),w=this.W*k|0;if(!this.J||this.J.width!==w){if(this.J){this.J.depthTexture.dispose();this.J.dispose()}this.J=this.cible(w,this.H*k,{s:4,p:1,m:1})}this.u.tD.value=this.V.depthTexture;this.rendre(this.J,2)}
+  if(this.voile){if(this.voile===1)this.voile=t;if(this.net)this.cacher(1);if(this.et===1&&this.n<40&&t-this.voile<Photo.VOILE)return sc.dirty();this.voile=0;this.plein=this.et===1&&this.n>=10?1:0;/* le fond est flou dès la première image, il ne le devient pas sous les yeux */if(this.et===1)this.fl=1}
+  if((this.et===1||this.et===3)&&this.dec&&(t-(this.tj||0)>(sc.vif?12:30)||!this.J)){this.tj=t;const g=sc.vk==='jardin'||sc.vk==='seance'||sc.vk==='estampe'||sc.vk==='vitrine'?1:.5,k=Math.max(.42,this.ej*this.dj*g),w=this.W*k|0;if(!this.J||this.J.width!==w){if(this.J){this.J.depthTexture.dispose();this.J.dispose()}this.J=this.cible(w,this.H*k,{s:4,p:1});this.oter('Je');this.Je=this.cible(w,this.H*k,{m:1});this.vuJ=''}this.u.tD.value=this.V.depthTexture;this.rendre(this.J,2);
+   // vue immobile : le décor se moyenne sur quelques images. Une feuille plus fine qu'un point de l'écran ne clignote plus, elle bouge
+   const m=this.mE,fixe=this.et===1&&this.vuJ===this.vu;m.uniforms.tS.value=this.J.texture;m.blendAlpha=fixe?sc.vif?.15:.3:1;this.vuJ=this.et===3?'':this.vu;this.passe(m,this.Je)}
   this.unis();this.passe(this.mI,this.h);this.passe(this.mI,this.I);if(sc.jd.flo&&sc.jd.flo.la)sc.jd.flo.passe(this);const o=sc.pou.o.visible,f=this.mF.uniforms;f.tI.value=this.I.texture;f.uPR.value=r.getPixelRatio();f.uFin.value=this.finesse();const ov=this.surcouche();if(ov)this.reperes();f.tO.value=ov?this.O.texture:null;f.uOv.value=ov?1:0;f.uDp.value=o?1:0;this.passe(this.mF,null);this.net=0;this.cacher(0);
   if(o)this.dessus(1,null);
-  if(!fini)sc.dirty();else if(this.et===1&&!this.fait){this.fait=t;/* la photo est finie : on apprend sa lumière tout de suite, le premier geste n'aura pas à attendre */this.unis();this.passe(this.mG,this.G);this.su=1}if(!fini)this.fait=0}
+  if(!fini||this.et===1&&this.y<1)sc.dirty();if(fini&&this.et===1&&!this.fait){this.fait=t;/* la photo est finie : on apprend sa lumière tout de suite, le premier geste n'aura pas à attendre */this.unis();this.passe(this.mG,this.G);this.su=1}if(!fini)this.fait=0}
  surcouche(){const s=this.sc;return s.mk.length>0||s.gh.visible||s.cx.visible}
  // les repères ne sont redessinés que s'ils changent, ou si l'on tourne autour du goban
  reperes(){const sc=this.sc,r=sc.r,c=sc.cam,k=sc.nr+'|'+this.V.width+'|'+this.W+'|'+this.H+'|'+c.matrixWorld.elements.join()+c.projectionMatrix.elements.join();if(k===this.kO&&this.O)return;this.kO=k;
@@ -334,6 +337,6 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
  dessus(n,t){const sc=this.sc,r=sc.r,c=sc.cam,b=sc.s.background,a=r.autoClear,m=c.layers.mask,ns=r.shadowMap.needsUpdate;sc.s.background=null;r.autoClear=false;c.layers.set(n);r.shadowMap.needsUpdate=false;r.setRenderTarget(t);r.render(sc.s,c);r.shadowMap.needsUpdate=ns;c.layers.mask=m;r.autoClear=a;sc.s.background=b}
  plusTard(ms){if(this.att)return;this.att=setTimeout(()=>{this.att=0;this.sc.dirty()},ms)}
  // un appareil lent reçoit une pose plus légère, un appareil très lent garde l'image directe
- rythme(t){if(this.n===0){this.tp=0;this.pas=[];this.pp=Math.min(2,this.pp||2)}else if(t-this.tp<1500){const e=t-this.tp;this.pas.push(e/(this.pp+1.5));/* développer l'image coûte à peu près une passe et demie */this.pp=e<21?Math.min(5,this.pp+1):e>34?Math.max(1,this.pp-1):this.pp}this.tp=t;if(this.force)return;const p=this.pas;if(p.length===5){const m=[...p].sort((a,b)=>a-b)[2];/* la photo ne se retire que si tout est vraiment bloqué, et elle revient toujours */if(m>650&&this.epo<=.6){this.lent=1;this.direct();this.liberer();this.essais=Math.min(5,(this.essais||0)+1);setTimeout(()=>{this.lent=0;this.sc.dirty()},9e3*this.essais)}else if(m>110&&this.epo>.6){this.epo=this.epo>.8?.75:.55;this.k=''}}}
- liberer(){for(const k of['Z','Y','P','Q','T','A','U','U2','F','R','K','J','G','L','cT','cZ','cR','cK','cM'])this.oter(k);this.nT=this.nM=this.part=this.tard=0;this.perime=1;this.u.uMa.value=0}
+ rythme(t){if(this.n===0){this.tp=0;this.pas=[];this.pp=Math.min(2,this.pp||2)}else if(t-this.tp<1500){const e=t-this.tp;this.pas.push(e/(this.pp+1.5));/* développer l'image coûte à peu près une passe et demie *//* on monte par paliers tant que l'écran suit, et l'on redescend d'un coup au juste nombre dès qu'il peine */this.pp=e<21?Math.min(10,this.pp+1):e>34?Math.max(1,Math.min(this.pp-1,Math.floor(this.pp*30/e))):this.pp}this.tp=t;if(this.force)return;const p=this.pas;if(p.length===5){const m=[...p].sort((a,b)=>a-b)[2];/* la photo ne se retire que si tout est vraiment bloqué, et elle revient toujours */if(m>650&&this.epo<=.6){this.lent=1;this.direct();this.liberer();this.essais=Math.min(5,(this.essais||0)+1);setTimeout(()=>{this.lent=0;this.sc.dirty()},9e3*this.essais)}else if(m>110&&this.epo>.6){this.epo=this.epo>.8?.75:.55;this.k=''}}}
+ liberer(){for(const k of['Z','Y','P','Q','T','A','U','U2','F','R','K','J','Je','G','L','cT','cZ','cR','cK','cM'])this.oter(k);this.nT=this.nM=this.part=this.tard=0;this.perime=1;this.u.uMa.value=0}
 }
