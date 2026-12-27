@@ -136,6 +136,6 @@ handicap:[['',''],['Une particularité du go : deux joueurs de forces très diff
 proverbes:[['Les vieux maîtres ont laissé des phrases très utiles. Écoute !','Partage, joue léger, et amuse-toi beaucoup.'],
  ['Depuis des siècles, les joueurs résument leur expérience en proverbes. Voyons si tu devines ce qu’ils veulent dire.','Un proverbe est un point de départ, pas une loi : il indique où regarder en premier. Quand la position le contredit, c’est la position qui a raison.']],
 examen:[['Voici l’examen ! Cinq défis. Respire, compte, et joue.','Tu as fini l’examen. Bravo, quel chemin parcouru !'],
- ['Cinq positions, sans explication de ma part. Compte les libertés, cherche le point vital, et ne pose la pierre qu’une fois la suite lue.','Tu lis désormais des positions que tu n’aurais pas comprises au départ. Refaites les exercices manqués dans l’onglet Entraînement : ils y sont gardés pour toi.']]
+ ['Cinq positions, sans explication de ma part. Compte les libertés, cherche le point vital, et ne pose la pierre qu’une fois la suite lue.','Tu lis désormais des positions que tu n’aurais pas comprises au départ. Refais les exercices manqués dans l’onglet Entraînement : ils y sont gardés pour toi.']]
 };
 if(typeof module!=='undefined')module.exports={VOIE,TUTO};

@@ -100,7 +100,7 @@ class PickBase{
    const p=this.pick(e);this.ghost(null);if(p)this.onTap(p[0],p[1],s.t!=='mouse'&&!s.aim);else if(!s.aim||s.t!=='mouse')this.onVide(this.bol(e))};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
   el.addEventListener('pointerleave',e=>{if(!P.size)this.ghost(null)});
-  el.addEventListener('wheel',e=>{e.preventDefault();this.zoom(Math.exp(e.deltaY*.001))},{passive:false})}
+  el.addEventListener('wheel',e=>{e.preventDefault();this.zoom(Math.exp(Math.max(-240,Math.min(240,e.deltaY*(e.deltaMode===1?33:e.deltaMode?400:1)))*.001))},{passive:false})}
  hover(e){if(this.arr)return;const p=this.pick(e);this.ghost(p&&this.canGhost(p[0],p[1])?p:null)}
  presser(){return false}arrivee(){}
  canGhost(){return false}bol(){return false}onVide(){}onTap(){}onOrbit(){}spin(){}onLand(){}onCap(){}
@@ -137,7 +137,8 @@ class Scene3D extends PickBase{
   this.pou=new Poussiere(this);this.gh=new T.Mesh(this.sg,this.mb.clone());this.gh.material.transparent=true;this.gh.visible=false;this.gh.renderOrder=5;this.tb.add(this.gh);this.dessus(this.gh);for(const l of[this.key,this.hem,this.fil]){l.layers.enable(1);l.layers.enable(2)}if(!this.ph.ok){this.cam.layers.enable(1);this.cam.layers.enable(2)}this.nr=0;
   const lm=this.lm=new T.MeshBasicMaterial({color:0xe2452f,transparent:true,opacity:.75,depthWrite:false});this.cx=new T.Mesh(new T.PlaneGeometry(1,1),lm);this.cy=new T.Mesh(new T.PlaneGeometry(1,1),lm);for(const c of[this.cx,this.cy]){c.rotation.x=-Math.PI/2;c.position.y=.012;c.visible=false;this.tb.add(c);this.dessus(c)}
   this.vit=0;this.pr=2;this.tch=performance.now();for(const e of['pointerdown','pointermove','keydown'])addEventListener(e,()=>this.eveil(),{passive:true});document.addEventListener('visibilitychange',()=>this.eveil());
-  this.bindPointer(cv);cv.addEventListener('webglcontextrestored',()=>{r.shadowMap.needsUpdate=true;this.envT=null;this.ph.k='';this.ph.et=this.ph.nT=0;this.jd.he.maj(1)})}
+  this.bindPointer(cv);cv.addEventListener('webglcontextrestored',()=>{// tout ce que la carte graphique avait calculé est perdu : photo, carte de lumière, reliefs et reflets du jardin sont à refaire
+   const h=this.ph,p=this.jd.pay;r.shadowMap.needsUpdate=true;this.envT=null;this.s.background=this.s.background||new THREE.Color(p.co.brume);h.liberer();h.vus=null;h.k='';h.et=0;if(p.ht)p.ht.dispose();p.ht=p.uS.uHt.value=null;this.jd.he.maj(1);h.direct();this.dirty()})}
  heure(m){this.jd.he.regler(m)}
  photo(v){this.ph.regler(v)}
  // repères et pierre fantôme : dessinés après le développement, dans leurs vraies couleurs
@@ -185,7 +186,7 @@ class Scene3D extends PickBase{
   // les effets de l'ancien goban serviront au nouveau : sans cela, ils seraient jetés puis refaits à chaque partie
   for(const p of this.r.info.programs||[])if(!p.tenu){p.tenu=1;p.usedTimes++}
   if(this.n!==n){this.a=Array(n*n).fill(0);this.an=[];this.zm=1;this.px=this.pz=0}this.n=n;this.wood=w;this.co=co;this.ib.geometry=this.iw.geometry=n>13?this.sl:this.sg;
-  if(this.bd){this.tb.remove(this.bd);this.bd.traverse(m=>{if(m.isMesh&&!m.userData.keep){m.geometry.dispose();for(const k of[m.material].flat()){for(const q of['map','bumpMap','roughnessMap'])k[q]&&k[q].dispose();k.dispose()}}})}
+  if(this.bd){this.tb.remove(this.bd);this.bd.traverse(m=>{if(m.isMesh&&!m.userData.keep){if(m.isInstancedMesh)m.dispose();m.geometry.dispose();for(const k of[m.material].flat()){for(const q of['map','bumpMap','roughnessMap'])k[q]&&k[q].dispose();k.dispose()}}})}
   const M=co?1.2:.88,BW=this.BW=n-1+2*M,BH=this.BH=(n-1)*SZ+2*M,Tk=this.Tk=epais(n),ph=PIEDS*Tk,lev=this.lev=(this.HT=Tk+ph)-1.9,k=Math.min(2048,Math.max(1100,BH*112))/BH,c=mkCanvas(BW*k|0,BH*k|0),x=c.getContext('2d'),F=bloc(w,n,BW,BH,Tk);
   x.imageSmoothingQuality='high';x.drawImage(F.top,0,0,c.width,c.height);
   const P=(i,j)=>[(M+i)*k,(M+j*SZ)*k];const traits=(x,col,g)=>{x.strokeStyle=x.fillStyle=col;x.lineCap='square';for(let i=0;i<n;i++){x.lineWidth=k*((i===0||i===n-1?.066:n>9?.05:.044)+g);x.beginPath();x.moveTo(...P(i,0));x.lineTo(...P(i,n-1));x.stroke();x.beginPath();x.moveTo(...P(0,i));x.lineTo(...P(n-1,i));x.stroke()}
@@ -203,7 +204,7 @@ class Scene3D extends PickBase{
   const sh=new T.Shape,a=BW/2-bv,b=BH/2-bv;sh.moveTo(-a,-b);sh.lineTo(a,-b);sh.lineTo(a,b);sh.lineTo(-a,b);const eg=new T.ExtrudeGeometry(sh,{depth:Tk-2*bv,bevelThickness:bv,bevelSize:bv,bevelSegments:5});
   bm.colorSpace=T.SRGBColorSpace;bm.anisotropy=8;poseBloc(eg,F,Tk,BW,BH,bv);
   // le dessus du bloc, caché juste sous la surface gravée, lui disputait la place : les lignes s'effaçaient par plaques. Il ne sert à rien, on l'ôte
-  {const q=eg.attributes.position,ix=[],zh=Tk-bv-1e-4;for(let i=0;i<q.count;i+=3)if(!(q.getZ(i)>zh&&q.getZ(i+1)>zh&&q.getZ(i+2)>zh))ix.push(i,i+1,i+2);if(ix.length<q.count){eg.clearGroups();eg.setIndex(ix)}window.__cap=[q.count,ix.length]}
+  {const q=eg.attributes.position,ix=[],zh=Tk-bv-1e-4;for(let i=0;i<q.count;i+=3)if(!(q.getZ(i)>zh&&q.getZ(i+1)>zh&&q.getZ(i+2)>zh))ix.push(i,i+1,i+2);if(ix.length<q.count){eg.clearGroups();eg.setIndex(ix)}}
   const body=new T.Mesh(eg,this.jd.vivre(new T.MeshPhysicalMaterial({map:bm,bumpMap:bm,bumpScale:1,vertexColors:true,roughness:.52,clearcoat:.14,clearcoatRoughness:.38,envMapIntensity:.55}),.8,16,{bois:1}));body.rotation.x=-Math.PI/2;body.position.y=-Tk+bv-.004;body.castShadow=body.receiveShadow=true;G.add(body);
   const pt=new T.CanvasTexture(woodCanvas(w));pt.colorSpace=T.SRGBColorSpace;pt.wrapS=pt.wrapT=T.RepeatWrapping;const pm=this.jd.vivre(new T.MeshPhysicalMaterial({map:pt,bumpMap:pt,bumpScale:.5,shadowSide:T.FrontSide,vertexColors:true,color:0xf2e6d8,roughness:.5,clearcoat:.2,clearcoatRoughness:.35,envMapIntensity:.55}),0,0,{pied:1});pm.color.setRGB(1.12,.96,.80);
   // la teinte du vrai kaya, relevée sur photos : un jaune de miel (34 à 42° sur le cercle des couleurs), jamais orangé, même ambré par les ans
@@ -279,7 +280,7 @@ class Scene3D extends PickBase{
   for(const{x,y,k}of L){const key=k+this.ac;let mt=this.mt[key];if(!mt){const t=new T.CanvasTexture(drawMark(k,this.ac));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;mt=this.mt[key]=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,fog:false})}
    const m=new T.Mesh(this.mg,mt),[X,Z]=this.pos(x,y),on=this.a[y*this.n+x],big=k==='on'||k==='hl';m.position.set(X,on?ST_H*2+.02:.014,Z);m.scale.setScalar(on?(big?.8:.7):.86);m.renderOrder=on?6:2;this.dessus(m);this.tb.add(m);this.mk.push(m)}this.dirty()}
  accent(c){this.nr++;this.ac=c;this.lm.color.set(c);this.dirty()}
- ghost(p,c){const v=!!p;if(!v&&!this.gh.visible&&!this.cx.visible)return;if(p&&this.gp&&this.gh.visible&&p[0]===this.gp[0]&&p[1]===this.gp[1])return;this.nr++;this.gp=p;this.gh.visible=this.cx.visible=this.cy.visible=v;if(v){c=c||this.gc||1;const m=this.gh.material;m.map=c===2?this.mw.map:null;m.color.set(c===2?0xffffff:0x101214);m.opacity=.62;m.needsUpdate=true;const[X,Z]=this.pos(...p),L=this.n-1;this.gh.position.set(X,ST_H,Z);this.cx.scale.set(L,.07,1);this.cx.position.x=0;this.cx.position.z=Z;this.cy.scale.set(.07,L*SZ,1);this.cy.position.x=X;this.cy.position.z=0}this.dirty()}
+ ghost(p,c){const v=!!p;if(!v&&!this.gh.visible&&!this.cx.visible)return;if(p&&this.gp&&this.gh.visible&&p[0]===this.gp[0]&&p[1]===this.gp[1])return;this.nr++;this.gp=p;this.gh.visible=this.cx.visible=this.cy.visible=v;if(v){c=c||this.gc||1;const m=this.gh.material;{const t=c===2?this.mw.map:null;if(!m.map!==!t)m.needsUpdate=true;m.map=t}m.color.set(c===2?0xffffff:0x101214);m.opacity=.62;const[X,Z]=this.pos(...p),L=this.n-1;this.gh.position.set(X,ST_H,Z);this.cx.scale.set(L,.07,1);this.cx.position.x=0;this.cx.position.z=Z;this.cy.scale.set(.07,L*SZ,1);this.cy.position.x=X;this.cy.position.z=0}this.dirty()}
  pick(e){const r=this.cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);this.ray.setFromCamera(v,this.cam);const o=this.ray.ray.origin,d=this.ray.ray.direction;if(d.y>-.01)return null;const at=h=>{const k=(h+this.lev-o.y)/d.y;return[Math.round(o.x+d.x*k+(this.n-1)/2),Math.round((o.z+d.z*k)/SZ+(this.n-1)/2)]};
   const p=at(.12),n=this.n;return p[0]<0||p[1]<0||p[0]>=n||p[1]>=n?null:p}
  view(k){this.spin(0,0);this.vy=this.vp=this.vx=this.vz=0;this.arr=this.pre=null;this.vk=k;Object.assign(this,{az:0,zm:1,px:0,pz:0,el:{assis:.98,dessus:1.553,table:.56,vitrine:.2,jardin:.36,estampe:.2,seance:.56}[k]});if(k==='seance'&&this.w/this.h<1)this.el=.54;if(k==='assis'&&this.w/this.h<1)this.el=1.16;if(k==='vitrine')this.az=-.3;if(k==='estampe')this.az=-Math.PI/2;this.place()}
@@ -338,7 +339,7 @@ class Scene3D extends PickBase{
    if(su>2&&++ch>3){if(ch<12&&e>160&&++gros>5){cancelAnimationFrame(this.lp);this.lp=0;this.jd.repos();const w=this.att3=Math.min(12e4,(this.att3||1e4)*2);this.bloc=t+w;setTimeout(()=>{this.bloc=0;if(this.vit&&!this.lp)this.boucle()},w);return}if(e<400){nb++;lent+=e}
     if(nb===60){const m=lent/nb;nb=lent=0;if(m>cad*1.87){bon=0;if(this.ph.ok&&this.ph.ej>.6)this.ph.ej=this.ph.ej>.8?.75:.55;else if(cad<90)this.cad=cad<40?48:92;else if(this.pr>1.25){this.pr=this.pr>1.5?1.5:1.25;this.resize(this.w,this.h)}}else if(cad>31&&m<cad*1.25&&++bon>8){bon=0;this.cad=cad>60?48:31}else if(cad<=31&&m<36&&this.ph.ej<1&&(this.mte||0)<2&&++bon>15){bon=0;this.mte=(this.mte||0)+1;this.ph.ej=this.ph.ej<.7?.75:1}}}
    this.jd.pas(Math.min(.1,e/1e3),Math.max(this.BW||10,this.BH||10)/2);this.dirty()};this.lp=requestAnimationFrame(f)}
- dirty(){if(this.rq)return;this.rq=requestAnimationFrame(t=>{this.rq=0;if(this.an.length){this.build(performance.now());if(this.an.length)this.dirty()}if(this.w){if(!this.jd.pris&&this.jd.pay.pret)this.jd.photo(this.r);if(this.ph.ok)this.ph.image();else this.r.render(this.s,this.cam)}})}
+ dirty(){if(this.rq)return;this.rq=requestAnimationFrame(t=>{this.rq=0;/* carte graphique perdue : rien à dessiner, et une erreur au milieu d'une image laisserait le décor à moitié caché */if(this.r.getContext().isContextLost())return;if(this.an.length){this.build(performance.now());if(this.an.length)this.dirty()}if(this.w){if(!this.jd.pris&&this.jd.pay.pret)this.jd.photo(this.r);if(this.ph.ok)this.ph.image();else this.r.render(this.s,this.cam)}})}
 }
 
 /* secours sans WebGL : le même goban, vu de dessus */
