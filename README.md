@@ -29,6 +29,8 @@ Pas de compilation ni de dépendance à installer : du JavaScript, du CSS et thr
 | `app.js` | écrans, leçons, parties |
 | `scene.js`, `photo.js`, `lumiere.js` | goban, pierres, rendu photographique |
 | `jardin.js`, `piece.js`, `paysage.js`, `ciel.js`, `heure.js`, `meteo.js` | salle, jardin, mont Fuji, vrai ciel étoilé, heure et météo du lieu |
+| `nature.js`, `nature/` | arbres, roches, massifs, bambous, herbes et lanternes du jardin, modélisés dans Blender |
+| `blender/` | les scripts qui les fabriquent, d'après photos (`pip install bpy scipy pillow`, puis `charpente.py`, `aiguilles.py`, `arbres.py`, `rameaux.py`, `mineral.py`, et `emballer.py <dossier du jeu>`) |
 | `engine.js`, `cerveau.js`, `cerveau-lien.js`, `maitre.js` | règles, réseau de KataGo, adversaires |
 | `sensei.js`, `coach.js`, `parole.js`, `lexique.js` | explications du sensei |
 | `livre.js`, `livre/` | le livre « La pierre et le vide » : textes, diagrammes vérifiés, et `node livre/construire.js` pour le réécrire |

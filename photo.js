@@ -239,7 +239,7 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
   const V=THREE.Vector3,av=new V(0,0,-1).applyQuaternion(c.quaternion),x=new V(1,0,0).applyQuaternion(c.quaternion),y=new V(0,1,0).applyQuaternion(c.quaternion),F=Math.max(8,new V(sc.px,sc.lev,sc.pz).sub(c.position).dot(av)),o=this.ouv=sc.vk==='estampe'?0:this.ouverture(F,av,k.fov)*(1-sc.ailleurs),a=Math.sqrt(a0)*o,l0=1.8-.35*this.finesse(),t=t0*6.28319,lx=Math.cos(t)*a,ly=Math.sin(t)*a;this.F0=F;
   k.position.copy(c.position).addScaledVector(x,lx).addScaledVector(y,ly);k.quaternion.copy(c.quaternion);k.updateMatrixWorld();const e=k.projectionMatrix.elements;e[8]-=lx*e[0]/F+f(x0)*l0/this.F.width;e[9]-=ly*e[5]/F+f(y0)*l0/this.F.height;k.projectionMatrixInverse.copy(k.projectionMatrix).invert();return k}
  // une autre scène : on repart de zéro, derrière l'image précédente
- direct(){this.nM=0;this.part=0;this.perime=1;if(this.ok)this.u.uMa.value=0;this.et=0;this.nT=0;this.voile=this.permis?this.voile||1:0;this.sc.r.shadowMap.needsUpdate=true;this.tb=performance.now()}
+ direct(){if(this.air)this.air.k='';this.nM=0;this.part=0;this.perime=1;if(this.ok)this.u.uMa.value=0;this.et=0;this.nT=0;this.voile=this.permis?this.voile||1:0;this.sc.r.shadowMap.needsUpdate=true;this.tb=performance.now()}
  // la caméra seule a bougé : la lumière de la photo suit
  bouger(){const c=this.sc.cam,v=[...c.matrixWorld.elements,...c.projectionMatrix.elements].join();if(v===this.vu&&this.et)return;this.vu=v;if(!this.et){/* sans photo, les vues s'ajoutent quand même d'une image à l'autre : c'est ce qui lisse les bords */if(!this.permis&&this.nT){this.tb=performance.now();this.nd=0;return}return this.direct()}this.suivre(1)}
  suivre(oeil){if(!this.et)return this.direct();if(!oeil){this.nM=0;this.part=0;this.perime=1}if(this.et!==3){this.touche=this.et===2;this.et=3;this.appris=0;this.sc.r.shadowMap.needsUpdate=true}this.tb=performance.now()}
@@ -249,6 +249,7 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
  regler(v){v=!!v;if(v===this.on)return;this.on=v;if(v)this.lent=0;else this.liberer();this.essais=0;this.direct();this.sc.dirty()}
  get pose(){return this.et===1&&this.n<Photo.CYCLES*5}
  get prete(){return!this.permis||this.et===3||this.et===1&&this.n>=40&&this.y>.98}
+ get avecAir(){return this.ok&&!this.lent&&!this.sansAir}
  get permis(){return this.ok&&this.on&&!this.lent}
  // fige l'état affiché comme point de départ, puis relance une pose
  commencer(){const sc=this.sc,r=sc.r;this.pellicules();this.u.uJ.value.set(0,0);
@@ -343,7 +344,7 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
   if((this.et===1||this.et===3)&&this.dec&&(t-(this.tj||0)>(sc.vif?12:30)||!this.J)){this.tj=t;const g=sc.vk==='jardin'||sc.vk==='seance'||sc.vk==='estampe'||sc.vk==='vitrine'?1:.5,k=Math.max(.42,this.ej*this.dj*g),w=this.W*k|0;if(!this.J||this.J.width!==w){if(this.J){this.J.depthTexture.dispose();this.J.dispose()}this.J=this.cible(w,this.H*k,{s:4,p:1});this.oter('Je');this.Je=this.cible(w,this.H*k,{m:1});this.vuJ=''}this.u.tD.value=this.V.depthTexture;if(this.jardin()!==0){
    // vue immobile : le décor se moyenne sur quelques images. Une feuille plus fine qu'un point de l'écran ne clignote plus, elle bouge
    const m=this.mE,fixe=this.et===1&&this.vuJ===this.vu;m.uniforms.tS.value=this.J.texture;m.blendAlpha=fixe?sc.vif?.15:.3:1;this.vuJ=this.et===3?'':this.vu;this.passe(m,this.Je)}}
-  this.unis();this.passe(this.mI,this.h);this.passe(this.mI,this.I);if(sc.jd.vol.la)sc.jd.vol.passe(this);if(sc.jd.flo&&sc.jd.flo.la)sc.jd.flo.passe(this);const o=sc.pou.o.visible,f=this.mF.uniforms;f.tI.value=this.I.texture;f.uPR.value=r.getPixelRatio();f.uFin.value=this.finesse();const ov=this.surcouche();if(ov)this.reperes();f.tO.value=ov?this.O.texture:null;f.uOv.value=ov?1:0;f.uDp.value=o?1:0;this.passe(this.mF,null);this.net=0;this.cacher(0);
+  this.unis();this.passe(this.mI,this.h);this.passe(this.mI,this.I);if(this.avecAir)(this.air||(this.air=new Air(this))).passe([this.h,this.I]);if(sc.jd.vol.la)sc.jd.vol.passe(this);if(sc.jd.flo&&sc.jd.flo.la)sc.jd.flo.passe(this);const o=sc.pou.o.visible,f=this.mF.uniforms;f.tI.value=this.I.texture;f.uPR.value=r.getPixelRatio();f.uFin.value=this.finesse();const ov=this.surcouche();if(ov)this.reperes();f.tO.value=ov?this.O.texture:null;f.uOv.value=ov?1:0;f.uDp.value=o?1:0;this.passe(this.mF,null);this.net=0;this.cacher(0);
   if(o)this.dessus(1,null);
   if(!fini||this.et===1&&this.y<1)sc.dirty();if(fini&&this.et===1&&!this.fait){this.fait=t;/* la photo est finie : on apprend sa lumière tout de suite, le premier geste n'aura pas à attendre */this.unis();this.passe(this.mG,this.G);this.su=1}if(!fini)this.fait=0}
  surcouche(){const s=this.sc;return s.mk.length>0||s.gh.visible||s.cx.visible}
@@ -355,5 +356,5 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
  plusTard(ms){if(this.att)return;this.att=setTimeout(()=>{this.att=0;this.sc.dirty()},ms)}
  // un appareil lent reçoit une pose plus légère, un appareil très lent garde l'image directe
  rythme(t){if(this.n===0){this.tp=0;this.pas=[];this.pp=Math.min(2,this.pp||2)}else if(t-this.tp<1500){const e=t-this.tp;this.pas.push(e/(this.pp+1.5));/* développer l'image coûte à peu près une passe et demie *//* on monte par paliers tant que l'écran suit, et l'on redescend d'un coup au juste nombre dès qu'il peine */this.pp=e<21?Math.min(10,this.pp+1):e>34?Math.max(1,Math.min(this.pp-1,Math.floor(this.pp*30/e))):this.pp}this.tp=t;if(this.force)return;const p=this.pas;if(p.length===5){const m=[...p].sort((a,b)=>a-b)[2];/* la photo ne se retire que si tout est vraiment bloqué, et elle revient toujours */if(m>650&&this.epo<=.6){this.lent=1;this.direct();this.liberer();this.essais=Math.min(5,(this.essais||0)+1);setTimeout(()=>{this.lent=0;this.sc.dirty()},9e3*this.essais)}else if(m>110&&this.epo>.6){this.epo=this.epo>.8?.75:.55;this.k=''}}}
- liberer(){this.oublier();for(const k of['Z','Y','P','Q','T','A','U','U2','F','R','K','J','Je','G','L','cT','cZ','cR','cK','cM'])this.oter(k);this.nT=this.nM=this.part=this.tard=0;this.perime=1;this.u.uMa.value=0}
+ liberer(){this.oublier();if(this.air){this.air.liberer();this.air.p=null}for(const k of['Z','Y','P','Q','T','A','U','U2','F','R','K','J','Je','G','L','cT','cZ','cR','cK','cM'])this.oter(k);this.nT=this.nM=this.part=this.tard=0;this.perime=1;this.u.uMa.value=0}
 }
