@@ -256,7 +256,7 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
   else{r.shadowMap.needsUpdate=true;this.lampe(0,0,1);this.rendre(this.V,1);this.cartographier();this.copie(this.V,this.Z);this.lampe(1,0,1);this.rendre(this.V,1);this.copie(this.V,this.Q);const m=this.mC.uniforms;m.tS.value=this.Z.texture;m.tT.value=this.Q.texture;m.uK.value=1;this.passe(this.mC,this.P);m.tT.value=null;this.lampe(0)}
   r.shadowMap.needsUpdate=true;
   if(!this.G||this.G.width!==this.V.width||this.G.height!==this.V.height){for(const k of['G','L'])if(this[k])this[k].dispose();this.G=this.cible(this.V.width,this.V.height,{m:1});this.L=this.cible(this.V.width,this.V.height)}
-  this.reperer();this.plein=this.su=0;
+  this.reperer();this.plein=this.su=0;/* la nouvelle photo est encore vide : tant qu'elle n'a rien, rien d'elle ne doit se voir, même si une pierre tombe à cet instant */this.y=0;
   this.effacer(this.R);this.effacer(this.K);this.et=1;this.raf=0;this.n=this.nR=this.nK=0;this.t0=performance.now();this.dec=this.hors()}
  figer(){this.unis();const m=this.mB,q=m.uniforms.uQ;q.value=0;this.passe(m,this.T);q.value=1;this.passe(m,this.F);this.copie(this.T,this.P);this.copie(this.F,this.Q);this.copie(this.V,this.Z)}
  // d'où cette photo est prise, et à quelle distance se trouve chaque point
