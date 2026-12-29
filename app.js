@@ -12,7 +12,7 @@ const me=()=>DB.pl[DB.cur]||guest;const guest={n:'',...fresh('adulte')};
 const anonyme=()=>!me().n||me().n==='Joueur';
 const champNom=l=>`<p class="lbl">${l}</p><div class="add nom"><input type="text" id="pnm" maxlength="16" value="${esc(anonyme()?'':me().n)}" placeholder="Prénom" aria-label="Ton prénom" autocomplete="given-name" enterkeyhint="done"><button class="btn" data-act="renom">Valider</button></div>`;
 function renommer(v){v=v.trim().replace(/\s+/g,' ').slice(0,16);if(!v||v===me().n||!DB.pl.length)return false;me().n=v;me().nn='';save();return true}
-const kid=()=>me().v==='enfant',nb=t=>typeof t==='string'?t.replace(/ ([×?!:;»])/g,'\u00a0$1').replace(/([×«]) /g,'$1\u00a0'):t,T=v=>nb(Array.isArray(v)?v[kid()?0:1]:v);
+const kid=()=>me().v==='enfant',nb=t=>typeof t==='string'?SERRE(t).replace(/ ([×?!:;»])/g,'\u00a0$1').replace(/([×«]) /g,'$1\u00a0'):t,T=v=>nb(Array.isArray(v)?v[kid()?0:1]:v);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 const voxOn=()=>DB.vox===null?kid():DB.vox;
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -204,7 +204,7 @@ const foot=(...b)=>{$('#foot').innerHTML=`<div class="bts">${b.filter(Boolean).j
 const bravo=()=>T([['Bravo !','Super !','Bien vu !','Exact !'],['Exact.','Bien lu.','Juste.','Correct.']])[Math.random()*4|0];
 
 // une leçon : le sensei l'introduit, l'accompagne, puis dit ce qu'il faut en garder
-const talkStep=(s,t)=>({...(s.gm?{n:9,d:''}:s),k:'info',an:null,sen:t,x:'',good:null}),sents=t=>nb(t).split(/(?<=[.!?…])\s+/);
+const talkStep=(s,t)=>({...(s.gm?{n:9,d:''}:s),k:'info',an:null,sen:t,x:'',good:null}),sents=t=>nb(t).split(/(?<=[.!?…])\s+|(?<=[。！？][”」』）]?)(?![”」』）])/).filter(Boolean);
 function startLesson(id){const l=lessons().find(q=>q.id===id);if(!l)return;const S=stepsOf(l);G=null;P={kind:'les',id,title:l.t,S:[talkStep(S[0].k==='info'?S[0]:{n:S[0].n||9,d:''},{s:sents(T([TUTO[id][0][0],TUTO[id][1][0]]))}),...S,talkStep(S[S.length-1].k==='info'&&!S[S.length-1].gm?S[S.length-1]:{n:S[S.length-1].n||9,d:''},{s:[T(['<b>À retenir.</b>','<b>À retenir.</b>']),...sents(T([TUTO[id][0][1],TUTO[id][1][1]]))]})],i:0,err:0};openPlayer(l.t);step()}
 function pbStep(ref){const[k,i]=ref.split(':'),o=PROBS[k][i],g=parseDiagram(o.d,9),live=k.startsWith('live');return{k:'solve',g:live?'live':k.startsWith('kill')?'kill':'catch',n:9,arr:live?g.a.map(v=>v?3-v:0):g.a,hi:[[+o.t[0],+o.t[1]]],reg:o.r?o.r.split(' ').map(z=>[+z[0],+z[1]]):null,ref,
   x:live?['Noir joue : sauve ton groupe marqué en faisant deux yeux.','Noir joue et vit.']:k.startsWith('kill')?['Noir joue : empêche le groupe marqué de faire deux yeux.','Noir joue et tue.']:['Noir joue : capture la chaîne marquée !','Noir joue et capture la chaîne marquée.']}}
