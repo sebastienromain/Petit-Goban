@@ -82,7 +82,7 @@ class PickBase{
   const stop=()=>{clearTimeout(lp);lp=0};
   el.addEventListener('contextmenu',e=>e.preventDefault());
   const leve=()=>{clearTimeout(this.dgt);this.dgt=setTimeout(()=>{this.doigt=0;this.dirty()},40)};
-  el.addEventListener('pointerdown',e=>{clearTimeout(this.dgt);this.doigt=1;/* jamais plus d'une seconde, même si le navigateur oublie de dire que le doigt est parti */this.dgt=setTimeout(()=>{this.doigt=0;this.dirty()},900);this.spin(0,0);try{el.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);stop();
+  el.addEventListener('pointerdown',e=>{clearTimeout(this.dgt);this.doigt=1;this.dgT=performance.now();/* jamais plus d'une seconde, même si le navigateur oublie de dire que le doigt est parti */this.dgt=setTimeout(()=>{this.doigt=0;this.dirty()},900);this.spin(0,0);try{el.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);stop();
    if(P.size===2){st=null;this.ghost(null);pin=this.pinch0(P);return}
    if(P.size>1)return;const s=st={x:e.clientX,y:e.clientY,t:e.pointerType,b:e.button,mv:0,aim:0,vx:0,vy:0,tm:0,nul:this.presser()};
    if(s.t!=='mouse'&&!s.nul)lp=setTimeout(()=>{if(st===s&&!s.mv){s.aim=1;this.hover({clientX:s.x,clientY:s.y})}},280);
@@ -92,7 +92,7 @@ class PickBase{
    const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
    if(P.size===2&&pin){this.pinch(P,pin);return}
    if(!st)return;if(st.aim){this.hover(e);return}
-   if(!st.mv){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<8)return;st.mv=1;stop();this.ghost(null)}
+   if(!st.mv){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<8)return;st.mv=1;this.doigt=2;stop();this.ghost(null)}
    const dx=e.clientX-o[0],dy=e.clientY-o[1];if(st.b===2||e.shiftKey){this.pan(dx,dy);return}
    st.vx=st.vx*.5+dx*.5;st.vy=st.vy*.5+dy*.5;st.tm=e.timeStamp;this.orbit(dx,dy);this.onOrbit()});
   const end=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(!P.size)leve();stop();if(P.size<2)pin=null;const s=st;st=null;if(s)clearTimeout(s.lg);if(!s||e.type==='pointercancel'){this.ghost(null);return}
@@ -296,13 +296,13 @@ class Scene3D extends PickBase{
   this.jd.u.uEb.value.set(X,Z-3.2,1.74,.11);const b=add(this.bg,X,Z-3.2),w=add(this.bg,-X,-Z+3.2),lb=add(this.lg,X+.6,Z-8.4),_=this.jd.u.uCv.value.set(X+.6,Z-8.4),lw=add(this.lg,-X-.6,-Z+8.4);b.add(this.bs[0]);w.add(this.bs[1]);lb.add(this.ls[1]);lw.add(this.ls[0]);this.lids={1:lb,2:lw};this.cuits=[this.pieds,b,w,lb,lw];this.setCap(this.cap)}
  setCap(c){const ch=c[1]!==this.cap[1]||c[2]!==this.cap[2]||!this.ls||this.ls[0].count!==Math.min(60,c[2])||this.ls[1].count!==Math.min(60,c[1]);this.cap=[0,c[1],c[2]];if(!this.ls||!ch)return;const o=new THREE.Object3D;for(const k of[1,2]){const im=this.ls[k===1?1:0],n=Math.min(TAS[2].length,c[k]);for(let i=0;i<n;i++){poser(o,TAS[2][i]);im.setMatrixAt(i,o.matrix)}im.count=n;im.instanceMatrix.needsUpdate=true}this.r.shadowMap.needsUpdate=true;this.ph.pierres(1);this.dirty()}
  // affiche une position ; les pierres nouvelles tombent, les pierres prises partent vers le couvercle
- sync(a,o={}){const now=performance.now(),calm=o.instant||this.calm.matches;this.an=this.an.filter(q=>q.out);for(let i=0;i<a.length;i++){if(a[i]===this.a[i]||calm)continue;const x=i%this.n,y=i/this.n|0;if(a[i])this.an.push({i,c:a[i],t:now,d:110});else this.an.push({i:-1,x,y,c:this.a[i],t:now+(o.capDelay??110),d:420,out:1})}
-  if(calm)this.an=[];this.a=a.slice();this.last=o.last;if(o.cap)this.setCap(o.cap);this.build(now);this.dirty();if(calm&&o.sound)this.onLand()}
+ sync(a,o={}){const now=performance.now(),calm=o.instant||this.calm.matches;this.an=this.an.filter(q=>q.out);for(let i=0;i<a.length;i++){if(a[i]===this.a[i]||calm)continue;const x=i%this.n,y=i/this.n|0;/* t : l'instant du départ, fixé à la première image dessinée ; sinon une image lente mangerait la chute */if(a[i])this.an.push({i,c:a[i],t:null,dl:0,d:110});else this.an.push({i:-1,x,y,c:this.a[i],t:null,dl:o.capDelay??110,d:420,out:1})}
+  if(calm)this.an=[];this.ph.zoner(this.an);this.a=a.slice();this.last=o.last;if(o.cap)this.setCap(o.cap);this.build(now);this.dirty();if(calm&&o.sound)this.onLand()}
  build(now){this.nr++;const T=THREE,o=this._o||(this._o=new T.Object3D);let b=0,w=0,s=0;const put=(x,y,c,h,sc=1,ix)=>{const[X,Z]=this.pos(x,y),j=.042;o.position.set(X+(hash(x,y+c)-.5)*j,ST_H+h,Z+(hash(y,x+c*3)-.5)*j);o.rotation.set((hash(x,y*5+c)-.5)*.022,hash(x*3+c,y)*6.28,(hash(y*3+c,x)-.5)*.022);const no=c===1,di=sc*(no?1.007:.994)*(.990+hash(x+c*5,y*7)*.018)/* l'œil rapetisse le noir : la vraie pierre d'ardoise fait 22,2 mm, celle de coquillage 21,9 */;o.scale.set(di,sc*(no?1.018:.985)*(.965+hash(y+c*3,x*7)*.07),di);o.updateMatrix();c===1?this.ib.setMatrixAt(b++,o.matrix):this.iw.setMatrixAt(w++,o.matrix);
    if(h<.4){o.position.y=.006;o.rotation.set(0,0,0);o.updateMatrix();this.io.setMatrixAt(s++,o.matrix)}};
   const fly={};for(const q of this.an)if(!q.out)fly[q.i]=q;
-  this.a.forEach((c,i)=>{if(!c)return;const q=fly[i];let h=0;if(q){const k=Math.min(1,Math.max(0,(now-q.t)/q.d));h=1.1*(1-k*k);if(k>=1&&!q.done){q.done=1;this.onLand()}}put(i%this.n,i/this.n|0,c,h)});
-  for(const q of this.an)if(q.out){const k=Math.max(0,(now-q.t)/q.d);if(k>=1){q.done=1;continue}if(k>0&&!q.snd){q.snd=1;this.onCap()}put(q.x,q.y,q.c,k*2.4,1-k*k*.85)}
+  this.a.forEach((c,i)=>{if(!c)return;const q=fly[i];let h=0;if(q){const k=q.t==null?0:Math.min(1,Math.max(0,(now-q.t)/q.d));h=1.1*(1-k*k);if(k>=1&&!q.done){q.done=1;this.onLand()}}put(i%this.n,i/this.n|0,c,h)});
+  for(const q of this.an)if(q.out){const k=q.t==null?0:Math.max(0,(now-q.t)/q.d);if(k>=1){q.done=1;continue}if(k>0&&!q.snd){q.snd=1;this.onCap()}put(q.x,q.y,q.c,k*2.4,1-k*k*.85)}
   this.an=this.an.filter(q=>!q.done);
   for(const[m,k]of[[this.ib,b],[this.iw,w],[this.io,s]]){m.count=k;m.instanceMatrix.needsUpdate=true}this.r.shadowMap.needsUpdate=true;this.ph.pierres()}
  // marques : [{x,y,k}]
@@ -361,7 +361,7 @@ class Scene3D extends PickBase{
     Il ne s'arrête que s'il est vraiment bloqué, et il réessaie. À l'arrêt, plus rien ne reste suspendu en l'air (jd.repos). */
  vivant(v){this.vit=v?1:0;this.eveil();if(!v)this.jd.repos()}
  eveil(){const t=this.tch=performance.now();if(this.lp&&t-(this.tic||t)>1500&&!document.hidden){cancelAnimationFrame(this.lp);this.lp=0}if(this.vit&&!this.lp&&!(t<this.bloc))this.boucle()}
- boucle(){let av=0,lent=0,nb=0,ch=0,gros=0,su=0,bon=0;this.tic=performance.now();const REPOS=6e5,f=t=>{const c=this.cv,stop=!this.vit||this.calm.matches||document.hidden||t-this.tch>REPOS||!c.isConnected||!c.clientWidth;if(stop){this.lp=0;if(!document.hidden)this.jd.repos();return}this.lp=requestAnimationFrame(f);this.tic=t;this.jd.va=t-this.tch>REPOS-2500?-1:1;
+ boucle(){let av=0,lent=0,nb=0,ch=0,gros=0,su=0,bon=0;this.tic=performance.now();const REPOS=6e5,f=t=>{const c=this.cv,stop=!this.vit||this.calm.matches||document.hidden||t-this.tch>REPOS||!c.isConnected||!c.clientWidth;if(stop){this.lp=0;if(!document.hidden)this.jd.repos();return}this.lp=requestAnimationFrame(f);this.tic=t;/* un doigt vient de se poser : le décor se tait un instant, pour que la carte graphique soit libre quand la pierre partira */if(this.doigt===1&&t-this.dgT<220){av=0;return}this.jd.va=t-this.tch>REPOS-2500?-1:1;
    const cad=this.cad||31;if(t-av<(cad>31?cad:this.vif?15:31))return;const e=av?t-av:33;av=t;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
    // e : temps entre deux images d'ambiance, 33 ms quand tout va bien. On ne juge qu'une fois le jardin affiché
    // et seulement au repos : une photo en cours ou une arrivée ne disent rien du jardin
@@ -369,7 +369,7 @@ class Scene3D extends PickBase{
    if(su>2&&++ch>3){if(ch<12&&e>160&&++gros>5){cancelAnimationFrame(this.lp);this.lp=0;this.jd.repos();const w=this.att3=Math.min(12e4,(this.att3||1e4)*2);this.bloc=t+w;setTimeout(()=>{this.bloc=0;if(this.vit&&!this.lp)this.boucle()},w);return}if(e<400){nb++;lent+=e}
     if(nb===60){const m=lent/nb;nb=lent=0;if(m>cad*1.87){bon=0;if(this.ph.ok&&this.ph.ej>.6)this.ph.ej=this.ph.ej>.8?.75:.55;else if(cad<90)this.cad=cad<40?48:92;else if(this.pr>1.25){this.pr=this.pr>1.5?1.5:1.25;this.resize(this.w,this.h)}}else if(cad>31&&m<cad*1.25&&++bon>8){bon=0;this.cad=cad>60?48:31}else if(cad<=31&&m<36&&this.ph.ej<1&&(this.mte||0)<2&&++bon>15){bon=0;this.mte=(this.mte||0)+1;this.ph.ej=this.ph.ej<.7?.75:1}}}
    this.jd.pas(Math.min(.1,e/1e3),Math.max(this.BW||10,this.BH||10)/2);this.dirty()};this.lp=requestAnimationFrame(f)}
- dirty(){if(this.rq)return;this.rq=requestAnimationFrame(t=>{this.rq=0;/* carte graphique perdue : rien à dessiner, et une erreur au milieu d'une image laisserait le décor à moitié caché */if(this.r.getContext().isContextLost())return;if(this.an.length){this.build(performance.now());if(this.an.length)this.dirty()}if(this.w){if(!this.jd.pris&&this.jd.pay.pret)this.jd.photo(this.r);if(this.ph.ok)this.ph.image();else this.r.render(this.s,this.cam)}})}
+ dirty(){if(this.rq)return;this.rq=requestAnimationFrame(t=>{this.rq=0;/* carte graphique perdue : rien à dessiner, et une erreur au milieu d'une image laisserait le décor à moitié caché */if(this.r.getContext().isContextLost())return;if(this.an.length){const n=performance.now();for(const q of this.an)if(q.t==null)q.t=n+q.dl;this.build(n);if(this.an.length)this.dirty()}if(this.w){if(!this.jd.pris&&this.jd.pay.pret)this.jd.photo(this.r);if(this.ph.ok)this.ph.image();else this.r.render(this.s,this.cam)}})}
 }
 
 /* secours sans WebGL : le même goban, vu de dessus */
