@@ -1,7 +1,9 @@
 /* La langue du jeu : choisie dans les réglages, sinon celle de l'appareil. Le français est la source ; les autres langues sont dans l/<code>/, fabriquées par langues/outil.js. */
 const LANGUES={fr:'Français',en:'English',zh:'简体中文','zh-hant':'繁體中文',ja:'日本語',ko:'한국어',de:'Deutsch',ru:'Русский',es:'Español'};
-const LANGUE=(()=>{let v='',vieux=false;try{v=localStorage.getItem('petitgoban.langue')||'';vieux=!!localStorage.getItem('petitgoban.v1')}catch(e){}if(LANGUES[v])return v;if(vieux)return'fr';
- for(const l of navigator.languages||[navigator.language||'fr']){const a=l.toLowerCase(),z=/^zh/.test(a)?(/hant|tw|hk|mo/.test(a)?'zh-hant':'zh'):a.slice(0,2);if(LANGUES[z])return z;if(z==='zh-hant'&&LANGUES.zh)return'zh'}return LANGUES.en?'en':'fr'})();
+const LANGUE=(()=>{let v='',vieux=false;try{v=localStorage.getItem('petitgoban.langue')||'';vieux=!!localStorage.getItem('petitgoban.v1')}catch(e){}if(LANGUES[v])return v;
+ // premier lancement : la langue de l'appareil, retenue ensuite ; qui jouait déjà avant les langues reste en français
+ const g=c=>{try{localStorage.setItem('petitgoban.langue',c)}catch(e){}return c};if(vieux)return g('fr');
+ for(const l of navigator.languages||[navigator.language||'fr']){const a=l.toLowerCase(),z=/^zh/.test(a)?(/hant|tw|hk|mo/.test(a)?'zh-hant':'zh'):a.slice(0,2);if(LANGUES[z])return g(z)}return g('en')})();
 document.documentElement.lang={zh:'zh-Hans','zh-hant':'zh-Hant'}[LANGUE]||LANGUE;
 const VIRGULE=/^(en|zh|zh-hant|ja|ko)$/.test(LANGUE)?'.':',';
 // la bonne forme d'un mot selon le nombre : « point|points », ou trois formes en russe

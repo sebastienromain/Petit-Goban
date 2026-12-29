@@ -129,5 +129,6 @@
 "lexique.js|invasions?|envahi\\p{L}*",
 "lexique.js|suicides?",
 "{0} coups",
-"Coup {0} sur {1}"
+"Coup {0} sur {1}",
+"Noir <b>{0}</b>, Blanc <b>{1} + {2} = {3}</b>"
 ]

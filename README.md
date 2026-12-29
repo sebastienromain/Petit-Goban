@@ -1,6 +1,6 @@
 # Petit Goban
 
-Apprendre le go, du 5 × 5 au 19 × 19 : leçons, exercices, parties guidées par un sensei, sur un goban en 3D. Version adulte et version enfant. Tout fonctionne sans connexion une fois l'application installée.
+Apprendre le go, du 5 × 5 au 19 × 19 : leçons, exercices, parties guidées par un sensei, sur un goban en 3D. Version adulte et version enfant, en neuf langues : français, anglais, chinois simplifié et traditionnel, japonais, coréen, allemand, russe, espagnol. Tout fonctionne sans connexion une fois l'application installée.
 
 ![Une partie avec le sensei](pwa/captures/large.jpg)
 
@@ -37,7 +37,10 @@ Pas de compilation ni de dépendance à installer : du JavaScript, du CSS et thr
 | `scan.js`, `compte.js` | compter une partie d'après une photo du goban, sur l'appareil |
 | `regles.js` | règles de comptage : française, chinoise, américaine, japonaise, coréenne |
 | `duel.js`, `reseau.js` | parties à deux, sur place ou à distance |
+| `langue.js`, `langues/` | les langues : le français des fichiers fait foi, `langues/<code>.json` donne la traduction de chaque texte |
 | `pwa/` | application installable : manifeste, hors connexion, invitation à installer |
+
+Langues : `node langues/outil.js` fabrique les fichiers traduits dans `l/` et signale les textes restés en français (`python3 pwa/build.py` le fait aussi). Après un changement de texte en français, sa traduction est à reprendre dans chaque `langues/<code>.json`. Pour ajouter une langue : un nouveau fichier JSON, et son nom dans `LANGUES`, au début de `langue.js`.
 
 Vérifications : `node test.js`, `node test-capture.js`, `node test-duel.js`, `node test-photo.js`.
 
