@@ -15,12 +15,14 @@ function coupe(k){const o=[];for(const m of k.split(BLOC)){if(!m)continue;if(/^<
 const mots=k=>coupe(k).filter(q=>q[0]&&!NON.has(q[1])&&/[a-zà-ÿ]{2}|^[àÀ]$/i.test(nu(q[1]))).map(q=>q[1]);
 const trad=(k,f,D,manque)=>{let ok=false;const o=coupe(k).map(([t,x])=>{if(!t||NON.has(x)||!/[a-zà-ÿ]{2}|^[àÀ]$/i.test(nu(x)))return x;const v=D[f+'|'+x]??D[x];if(v==null){manque.add(x);return x}ok=true;return v}).join('');return ok?o:null};
 const cle=q=>q.type==='Literal'?q.value:q.quasis.map((z,i)=>z.value.cooked+(i<q.expressions.length?`{${i}}`:'')).join('');
+// {k:'ko'} est une clé, pas un texte
+const cleK=p=>p.key.name==='k'&&p.value.type==='Literal';
 // appelle voir(noeud) sur chaque texte ; un modèle contient d'autres textes dans ses morceaux
-function marche(t,voir){if(!t||typeof t!=='object')return;if(Array.isArray(t)){for(const x of t)marche(x,voir);return}if(t.type==='Literal'&&typeof t.value==='string'||t.type==='TemplateLiteral'||t.type==='Literal'&&t.regex)voir(t);for(const k in t)if(k!=='type'&&k!=='regex'&&k!=='parent'&&t[k]&&typeof t[k]==='object'){if(t.type==='Property'&&k==='key'&&!t.computed)continue;marche(t[k],voir)}}
+function marche(t,voir){if(!t||typeof t!=='object')return;if(Array.isArray(t)){for(const x of t)marche(x,voir);return}if(t.type==='Literal'&&typeof t.value==='string'||t.type==='TemplateLiteral'||t.type==='Literal'&&t.regex)voir(t);for(const k in t)if(k!=='type'&&k!=='regex'&&k!=='parent'&&t[k]&&typeof t[k]==='object'){if(t.type==='Property'&&!t.computed&&(k==='key'||cleK(t)))continue;marche(t[k],voir)}}
 const lis=f=>{const s=fs.readFileSync(chemin(f),'utf8');return{s,t:A.parse(s,{ecmaVersion:2023})}};
 function textes(f){const{t}=lis(f),L=[];marche(t,q=>{const k=q.regex?'/'+q.regex.pattern+'/'+q.regex.flags:cle(q);if(q.regex){if(PLUS.has(k))L.push(k)}else if(texte(k,f))L.push(...mots(k))});return[...new Set(L)]}
 const ech=s=>s.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$\{/g,'\\${');
-function fabrique(f,D,manque){const{s,t}=lis(f);const rend=(n)=>{let o='',i=n.start;const L=[];const dans=(x)=>{if(!x||typeof x!=='object')return;if(Array.isArray(x)){x.forEach(dans);return}if(x.type==='Property'&&!x.computed&&!x.shorthand){dans(x.value);return}
+function fabrique(f,D,manque){const{s,t}=lis(f);const rend=(n)=>{let o='',i=n.start;const L=[];const dans=(x)=>{if(!x||typeof x!=='object')return;if(Array.isArray(x)){x.forEach(dans);return}if(x.type==='Property'&&!x.computed&&!x.shorthand){if(!cleK(x))dans(x.value);return}
    const lit=x.type==='Literal'&&(typeof x.value==='string'||x.regex)||x.type==='TemplateLiteral';if(lit&&x!==n){L.push(x);return}for(const k in x)if(k!=='type'&&k!=='regex'&&x[k]&&typeof x[k]==='object')dans(x[k])};dans(n);L.sort((a,b)=>a.start-b.start);for(const x of L){o+=s.slice(i,x.start)+mot(x);i=x.end}return o+s.slice(i,n.end)},
   mot=x=>{if(x.regex){const k='/'+x.regex.pattern+'/'+x.regex.flags;if(!PLUS.has(k))return s.slice(x.start,x.end);const v=D[f+'|'+k]??D[k];if(v==null)manque.add(k);return v??s.slice(x.start,x.end)}
    const k=cle(x),v=texte(k,f)?trad(k,f,D,manque):null;if(v==null){return x.type==='Literal'?s.slice(x.start,x.end):rend(x)}
