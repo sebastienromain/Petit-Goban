@@ -3,7 +3,7 @@ function cerveauOuvrier(){let X=null,cur='',job=null,wait=null;const F=(p,n)=>ne
  function result(q){const nn=q.n*q.n,r=F(X.result(),4+38*17).slice(),C=[],m=r[3];for(let i=0;i<m;i++){const o=4+i*17;if(!(r[o+1]>0)&&i>5)continue;const pv=[];for(let j=0;j<10&&r[o+7+j]>-2;j++)pv.push(r[o+7+j]);
    C.push({i:r[o],n:r[o+1],pr:r[o+2],win:(r[o+3]+1)/2,lead:r[o+4],pv,own:r[o+1]>0&&r[o+5]>=0&&(C.length<6||(q.force||[]).includes(r[o]))?F(X.ownPtr(r[o+5]),nn).slice():null})}
   return{n:r[0],win:(r[1]+1)/2,lead:r[2],own:F(X.ownPtr(-1),nn).slice(),C}}
- function setup(q){const k=JSON.stringify([q.n,q.komi,q.h,q.mv,q.t,q.cap]);X.setMode(q.cap?1:0);X.unforce();if(k!==cur){X.init(q.n,q.komi);for(const i of q.h||[])X.setStone(i,1);let c=q.t;for(const i of q.mv){X.move(i,c);c=3-c}X.setTurn(c);X.begin();cur=k}for(const i of q.force||[])X.force(i,q.quota||8)}
+ function setup(q){const k=JSON.stringify([q.n,q.komi,q.h,q.mv,q.t,q.cap,q.s]);X.setMode(q.cap?1:0);X.unforce();if(k!==cur){X.init(q.n,q.komi);for(const i of q.h||[])X.setStone(i,1);for(const[i,c]of q.s||[])X.setStone(i,c);let c=q.t;for(const i of q.mv){X.move(i,c);c=3-c}X.setTurn(c);X.begin();cur=k}for(const i of q.force||[])X.force(i,q.quota||8)}
  function tick(){if(!job)return;const j=job,t=Date.now();do j.v=X.run(1);while(Date.now()-t<45&&j.v<j.q.max&&!X.fini());const d=Date.now()-j.t0;if(j.v>=j.q.max||X.fini()||d>=j.q.ms&&(j.v>=(j.q.min||12)||d>j.q.ms*3))return end();setTimeout(tick,0)}
  function end(){const j=job;job=null;if(j)postMessage({id:j.q.id,...result(j.q),ms:Date.now()-j.t0})}
  function go(q){end();if(q.stop)return;q.max=q.max||900;setup(q);job={q,t0:Date.now(),v:0};tick()}

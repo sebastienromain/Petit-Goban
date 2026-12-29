@@ -34,10 +34,12 @@ Pas de compilation ni de dépendance à installer : du JavaScript, du CSS et thr
 | `engine.js`, `cerveau.js`, `cerveau-lien.js`, `maitre.js` | règles, réseau de KataGo, adversaires |
 | `sensei.js`, `coach.js`, `parole.js`, `lexique.js` | explications du sensei |
 | `livre.js`, `livre/` | le livre « La pierre et le vide » : textes, diagrammes vérifiés, et `node livre/construire.js` pour le réécrire |
+| `scan.js`, `compte.js` | compter une partie d'après une photo du goban, sur l'appareil |
+| `regles.js` | règles de comptage : française, chinoise, américaine, japonaise, coréenne |
 | `duel.js`, `reseau.js` | parties à deux, sur place ou à distance |
 | `pwa/` | application installable : manifeste, hors connexion, invitation à installer |
 
-Vérifications : `node test.js`, `node test-capture.js`, `node test-duel.js`.
+Vérifications : `node test.js`, `node test-capture.js`, `node test-duel.js`, `node test-photo.js`.
 
 ## Crédits
 

@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - name: Vérifier les leçons, les exercices et les règles
-        run: node test.js && node test-capture.js && node test-duel.js
+        run: node test.js && node test-capture.js && node test-duel.js && node test-photo.js
       - name: Assembler l'application
         run: python3 pwa/build.py
       - uses: actions/upload-pages-artifact@v3

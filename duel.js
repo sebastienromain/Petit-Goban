@@ -12,12 +12,12 @@ function GoDuel(E,komiDe,hand){
    for(let k=0;k<mv.length;k++){const i=mv[k];if(i>=n*n||ps>1)return null;const p=i<0?0:b.pt(i%n,i/n|0);if(p){if(!b.legal(p,c))return null;b.play(p,c);const y=b.key();if(H.has(y))return null;H.add(y);if(g==='atari'&&b.capn&&k<mv.length-1)return null;ps=0}else{b.play(0,c);ps++}c=3-c}
    const s=Array.isArray(q.s)?[mot(q.s[0],24),mot(q.s[1],24)]:['',''],nn=Array.isArray(q.nn)?[mot(q.nn[0],16),mot(q.nn[1],16)]:['',''],ok=Array.isArray(q.ok)?[q.ok[0]?1:0,q.ok[1]?1:0]:[0,0];
    const mo=typeof q.mo==='string'&&/^([0-9a-z]{2})*$/.test(q.mo)&&q.mo.length<=2*n*n&&ps>1?q.mo:null,fin=q.fin&&(q.fin.w===1||q.fin.w===2)?{w:q.fin.w,how:mot(q.fin.how,60)}:null;
-   return{ep:q.ep,g,n,h,komi:komiDe(h),mv:q.mv,s,nn,mo,ok,fin}}catch(e){return null}}
+   const r=q.r==null?'fr':q.r;if(!['fr','cn','us','jp','kr'].includes(r))return null;return{ep:q.ep,g,n,h,r,komi:komiDe(h,r),mv:q.mv,s,nn,mo,ok,fin}}catch(e){return null}}
  const pareil=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  class Duel{
   /* o : {id, nm, st (hôte ou reprise), hote, voir (spectateur), pub(fiche), maj(raison)} */
   constructor(o){Object.assign(this,o);this.id=o.id;this.nm=mot(o.nm,16)||'Joueur';this.F=new Map;this.st=o.st?valide(o.st):null;this.dem=null;this.rep=null;this.re=null}
-  static neuve({n,g,h,c,id,nm}){const s=['',''],nn=['',''];s[c-1]=id;nn[c-1]=nm;return{ep:0,g,n,h,komi:komiDe(h),mv:'',s,nn,mo:null,ok:[0,0],fin:null}}
+  static neuve({n,g,h,c,id,nm,rg}){const s=['',''],nn=['',''];s[c-1]=id;nn[c-1]=nm;return{ep:0,g,n,h,r:rg||'fr',komi:komiDe(h,rg),mv:'',s,nn,mo:null,ok:[0,0],fin:null}}
   get coul(){return this.st?this.st.s.indexOf(this.id)+1:0}
   get plein(){return!!(this.st&&this.st.s[0]&&this.st.s[1])}
   get adv(){const c=this.coul;return c&&this.F.get(this.st.s[2-c])||null}
