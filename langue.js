@@ -1,0 +1,13 @@
+/* La langue du jeu : choisie dans les réglages, sinon celle de l'appareil. Le français est la source ; les autres langues sont dans l/<code>/, fabriquées par langues/outil.js. */
+const LANGUES={fr:'Français',en:'English'};
+const LANGUE=(()=>{let v='',vieux=false;try{v=localStorage.getItem('petitgoban.langue')||'';vieux=!!localStorage.getItem('petitgoban.v1')}catch(e){}if(LANGUES[v])return v;if(vieux)return'fr';
+ for(const l of navigator.languages||[navigator.language||'fr']){const a=l.toLowerCase(),z=/^zh/.test(a)?(/hant|tw|hk|mo/.test(a)?'zh-hant':'zh'):a.slice(0,2);if(LANGUES[z])return z;if(z==='zh-hant'&&LANGUES.zh)return'zh'}return LANGUES.en?'en':'fr'})();
+document.documentElement.lang={zh:'zh-Hans','zh-hant':'zh-Hant'}[LANGUE]||LANGUE;
+const VIRGULE=/^(en|zh|zh-hant|ja|ko)$/.test(LANGUE)?'.':',';
+// la bonne forme d'un mot selon le nombre : « point|points », ou trois formes en russe
+const PLU=(()=>{const R=new Intl.PluralRules(LANGUE.slice(0,2)),I={one:0,few:1,many:2};return(n,f)=>{const F=f.split('|');if(F.length<2)return f;n=typeof n==='number'?n:parseFloat(String(n).replace(',','.'));if(LANGUE==='fr')return F[Math.abs(n)>=2?1:0];if(LANGUE==='ru'&&n%1)return F[1];return F[Math.min(F.length-1,I[R.select(Math.abs(n))]??F.length-1)]}})();
+function choisirLangue(c){try{localStorage.setItem('petitgoban.langue',c)}catch(e){}location.reload()}
+// à appeler dans la page, à la place d'une balise script : le fichier traduit s'il existe
+function charge(...L){for(const f of L)document.write(`<script src="${LANGUE==='fr'?'':'l/'+LANGUE+'/'}${f}"><\/script>`)}
+// les quelques mots écrits dans la page elle-même
+function traduirePage(P){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while(n=w.nextNode()){if(n.nodeType===3){const t=n.data.trim();if(t&&P[t])n.data=n.data.replace(t,P[t])}else{const a=n.getAttribute('aria-label');if(a&&P[a])n.setAttribute('aria-label',P[a])}}}

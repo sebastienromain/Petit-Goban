@@ -3,14 +3,14 @@ function GoCoach(E){
  const adj=(b,p,c)=>{const S=new Map;for(const d of b.D)if(b.c[p+d]===c)S.set(b.hd[p+d],p+d);return[...S.values()]};
  const chains=(b,c)=>{const S=new Set;for(let p=0;p<b.S;p++)if(b.c[p]===c)S.add(b.hd[p]);return[...S]};
  const caught=(b,t,c)=>{E.catches.n=0;return b.libs(t).length<3&&E.catches(b,t,c)}; // c au trait
- const pl=(n,s)=>n+' '+s+(n>1?'s':'');
+ const pl=(n,w)=>n+' '+(typeof PLU==='function'?PLU(n,w):w.split('|')[n>1?1:0]);
  // chaînes de c que l'adversaire capturerait s'il jouait maintenant
  const threats=(b,c)=>chains(b,c).filter(t=>caught(b,t,3-c));
  const after=(b,p,c)=>{const x=b.clone();x.play(p,c);return x};
  const nearest=(b,p,c)=>{const[X,Y]=b.xy(p);let m=99;for(let q=0;q<b.S;q++)if(c?b.c[q]===c:b.c[q]===1||b.c[q]===2){const[x,y]=b.xy(q);m=Math.min(m,Math.max(Math.abs(x-X),Math.abs(y-Y)))}return m};
  // à quoi sert ce coup ? {k: idée générale, t: explication}
  function why(b,p,c,own){const o=3-c,x=after(b,p,c),mine=adj(b,p,c),his=adj(b,p,o),O=o===1?'Noir':'Blanc';
-  if(x.capn)return{k:'cap',t:[`Ce coup capture ${pl(x.capn,'pierre')}.`,`Ce coup capture ${pl(x.capn,'pierre')}.`]};
+  if(x.capn)return{k:'cap',t:[`Ce coup capture ${pl(x.capn,'pierre|pierres')}.`,`Ce coup capture ${pl(x.capn,'pierre|pierres')}.`]};
   const inDanger=threats(b,c),saved=inDanger.filter(t=>x.c[t]===c&&!caught(x,t,o)&&(b.libs(t).length<3));
   if(saved.length)return{k:'save',t:['Il sauve une chaîne qui allait être capturée.','Il met à l’abri une chaîne qui allait être capturée.']};
   const got=his.filter(t=>x.c[t]===o&&caught(x,t,o));

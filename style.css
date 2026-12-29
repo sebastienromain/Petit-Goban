@@ -223,3 +223,4 @@ input[type=text]{font:inherit;font-size:16px;min-height:50px;border:1.5px solid 
 .stbar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;max-width:420px}.stbar i{display:block;height:100%;width:35%;background:var(--acc);animation:stb 1.2s ease-in-out infinite alternate}@keyframes stb{to{transform:translateX(186%)}}@media(prefers-reduced-motion:reduce){.stbar i{animation:none;width:100%}}
 .opt.rg{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .cadre~.opt.s .op{padding-left:4px;padding-right:4px}.cadre~.opt.s .op b{white-space:nowrap;font-size:15px}
+.lgs{margin:0 0 14px}.lgs .op{min-height:44px}

@@ -4,6 +4,7 @@ const D=document,$=i=>D.getElementById(i),pl=$('player');
 // Une nouvelle version vient d'être téléchargée : on recharge aussitôt, ou au retour à l'accueil si une leçon ou une partie est ouverte.
 let neuf=false;const libre=()=>pl.hidden&&$('modal').hidden&&!D.querySelector('.lire')&&!D.querySelector('.inst'),maj=()=>{if(neuf&&libre()){neuf=false;location.reload()}};
 if('serviceWorker'in navigator){const avant=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(avant){neuf=true;maj()}else pret()});
+ if(LANGUE!=='fr')navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({langue:LANGUE}));
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{
   // une application installée reste parfois ouverte des jours : on regarde s'il y a du neuf quand on y revient
   let vu=Date.now();D.addEventListener('visibilitychange',()=>{if(!D.hidden&&Date.now()-vu>36e5){vu=Date.now();r.update().catch(()=>{})}})}).catch(()=>{}))}

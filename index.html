@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="langue.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -52,26 +53,27 @@
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Panneau"></div></div>
 <canvas id="cv" aria-label="Goban en 3D"></canvas>
 
+<script>if(LANGUE!=='fr')charge('page.js')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="engine.js"></script>
-<script src="diagram.js"></script>
+<script>charge('diagram.js')</script>
 <script src="problems.js"></script>
-<script src="lessons.js"></script>
-<script src="valeur.js"></script>
-<script src="liens.js"></script>
-<script src="voie.js"></script>
-<script src="esprit.js"></script>
-<script src="livre.js"></script>
-<script src="lexique.js"></script>
-<script src="coach.js"></script>
-<script src="parole.js"></script>
-<script src="sensei.js"></script>
-<script src="maitre.js"></script>
+<script>charge('lessons.js')</script>
+<script>charge('valeur.js')</script>
+<script>charge('liens.js')</script>
+<script>charge('voie.js')</script>
+<script>charge('esprit.js')</script>
+<script>charge('livre.js')</script>
+<script>charge('lexique.js')</script>
+<script>charge('coach.js')</script>
+<script>charge('parole.js')</script>
+<script>charge('sensei.js')</script>
+<script>charge('maitre.js')</script>
 <script src="cerveau-lien.js"></script>
 <script src="musique.js"></script>
-<script src="duel.js"></script>
+<script>charge('duel.js')</script>
 <script src="reseau.js"></script>
-<script src="meteo.js"></script>
+<script>charge('meteo.js')</script>
 <script src="grue.js"></script>
 <script src="ciel.js"></script>
 <script src="nature.js"></script>
@@ -85,9 +87,9 @@
 <script src="photo.js"></script>
 <script src="poussiere.js"></script>
 <script src="scene.js"></script>
-<script src="regles.js"></script>
+<script>charge('regles.js')</script>
 <script src="scan.js"></script>
-<script src="compte.js"></script>
-<script src="app.js"></script>
+<script>charge('compte.js')</script>
+<script>charge('app.js')</script>
 </body>
 </html>
