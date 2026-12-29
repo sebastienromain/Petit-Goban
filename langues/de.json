@@ -1750,7 +1750,7 @@
  "Faux œil": "Falsches Auge",
  "On dirait un œil, mais il y a un trou ! Blanc joue 1 et mange la pierre du bord. Ce n’était pas un vrai œil.": "Es sieht aus wie ein Auge, aber es hat ein Loch! Weiß spielt 1 und frisst den Stein am Rand. Es war kein echtes Auge.",
  "Un point entouré qui ne protège rien : une des pierres autour n’est pas reliée aux autres. Ici, Blanc 1 prend la pierre du bord. Un faux œil ne compte pas pour vivre.": "Ein umringter Punkt, der nichts schützt: Einer der Steine ringsum ist nicht mit den anderen verbunden. Hier schlägt Weiß 1 den Stein am Rand. Ein falsches Auge zählt nicht zum Leben.",
- "yeux(?! fermés)|œil": "Augen?(?! zu)",
+ "yeux(?! fermés)|œil": "Augen?(?! zu| von einem)",
  "Œil, deux yeux": "Auge, zwei Augen",
  "Un œil est un petit trou vide que tes pierres gardent. Avec deux yeux, on ne peut plus jamais te manger : Blanc ne peut pas boucher les deux à la fois !": "Ein Auge ist ein kleines leeres Loch, das deine Steine bewachen. Mit zwei Augen kann man dich nie mehr fressen: Weiß kann nicht beide gleichzeitig zumachen!",
  "Un œil est un espace vide entouré par un groupe. Avec deux yeux séparés, le groupe est vivant pour toujours : Blanc ne peut jouer ni dans l’un ni dans l’autre, il y serait sans liberté.": "Ein Auge ist ein leerer Raum, umgeben von einer Gruppe. Mit zwei getrennten Augen lebt die Gruppe für immer: Weiß kann in keins davon spielen, es hätte dort keine Freiheit.",

@@ -2991,7 +2991,7 @@
  "Faux œil": "False eye",
  "On dirait un œil, mais il y a un trou ! Blanc joue 1 et mange la pierre du bord. Ce n’était pas un vrai œil.": "It looks like an eye, but there’s a hole! White plays 1 and eats the stone on the edge. It wasn’t a real eye.",
  "Un point entouré qui ne protège rien : une des pierres autour n’est pas reliée aux autres. Ici, Blanc 1 prend la pierre du bord. Un faux œil ne compte pas pour vivre.": "A surrounded point that protects nothing: one of the stones around it isn’t connected to the others. Here, White 1 takes the stone on the edge. A false eye doesn’t count towards living.",
- "yeux(?! fermés)|œil": "eyes?",
+ "yeux(?! fermés)|œil": "(?<!with your |train your )eyes?",
  "Œil, deux yeux": "Eye, two eyes",
  "Un œil est un petit trou vide que tes pierres gardent. Avec deux yeux, on ne peut plus jamais te manger : Blanc ne peut pas boucher les deux à la fois !": "An eye is a small empty hole that your stones guard. With two eyes, nobody can ever eat you: White can’t fill both at once!",
  "Un œil est un espace vide entouré par un groupe. Avec deux yeux séparés, le groupe est vivant pour toujours : Blanc ne peut jouer ni dans l’un ni dans l’autre, il y serait sans liberté.": "An eye is an empty space surrounded by a group. With two separate eyes, the group is alive forever: White can play in neither one nor the other, as the stone would have no liberty there.",

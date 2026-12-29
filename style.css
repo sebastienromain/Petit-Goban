@@ -229,3 +229,4 @@ input[type=text]{font:inherit;font-size:16px;min-height:50px;border:1.5px solid 
 :root:lang(zh-Hant){--f:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;--h:var(--f)}
 :root:lang(ko){--f:"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;--h:var(--f);word-break:keep-all}
 :root:lang(ja){--f:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",system-ui,sans-serif;--h:var(--f);line-break:strict}
+:root:lang(ru){--h:var(--f)}
