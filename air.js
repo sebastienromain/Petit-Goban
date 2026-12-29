@@ -6,7 +6,7 @@
 class Air{
  constructor(ph){this.ph=ph;const T=THREE,V=v=>({value:v}),n=()=>V(null),j=ph.sc.jd,p=j.pay;
   // uAi : air sec, nappe au ras du sol, sa hauteur, air de la pièce
-  this.u={uAi:V(new T.Vector4),uSi:V(new T.Color),uAm:V(new T.Color),tA:n(),uTa:V(new T.Vector2)};this.p=null;this.k='';this.i=0;
+  this.u={uAi:V(new T.Vector4),uSi:V(new T.Color),uAm:V(new T.Color),tA:n(),tB:n(),uTa:V(new T.Vector2)};this.p=null;this.k='';this.i=0;
   const vs='varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
   this.M=(f,o={})=>new T.ShaderMaterial({uniforms:{...j.u,...this.p.uS,...ph.u,...this.u},vertexShader:vs,fragmentShader:f,depthTest:false,depthWrite:false,toneMapped:false,...o});
   // la distance de ce que l'on voit : la pièce, ou le jardin derrière elle
@@ -42,19 +42,20 @@ void main(){vec4 a=uI*vec4(vU*2.-1.,fond(vU)*2.-1.,1.);vec3 o=cameraPosition,d=a
  gl_FragColor=vec4(S.r>=0.?min(S,vec3(8.)):vec3(0.),T);}`);
   this.m2=this.M(this.fond+`uniform sampler2D tA;uniform vec2 uTa;void main(){float z=loin(fond(vU)),w=0.;vec4 s=vec4(0.);for(int i=0;i<16;i++){vec2 v=vU+(vec2(float(i&3),float(i>>2))-1.5+.5)*uTa;float q=(loin(fond(v))-z)/(z*.10+2.),k=exp(-q*q)+1e-4;s+=k*textureLod(tA,v,0.);w+=k;}gl_FragColor=s/w;}`);
   // l'air se pose sur l'image : il en retient une part, et y ajoute sa clarté
-  this.m3=this.M(this.fond+`uniform sampler2D tA;uniform vec2 uTa;void main(){float z=loin(fond(vU)),w=0.;vec4 s=vec4(0.);vec2 p=vU/uTa-.5,f=fract(p),c=floor(p)+.5;for(int i=0;i<4;i++){vec2 e=vec2(float(i&1),float(i>>1)),v=(c+e)*uTa,g=mix(1.-f,f,e);float q=(loin(fond(v))-z)/(z*.10+2.),k=(g.x*g.y+.002)*(exp(-q*q)+1e-4);s+=k*textureLod(tA,v,0.);w+=k;}gl_FragColor=s/w;}`,
+  const pose=f=>this.fond+`uniform sampler2D tA,tB;uniform vec2 uTa;void main(){float z=loin(fond(vU)),w=0.;vec4 s=vec4(0.);vec2 p=vU/uTa-.5,f=fract(p),c=floor(p)+.5;for(int i=0;i<4;i++){vec2 e=vec2(float(i&1),float(i>>1)),v=(c+e)*uTa,g=mix(1.-f,f,e);float q=(loin(fond(v))-z)/(z*.10+2.),k=(g.x*g.y+.002)*(exp(-q*q)+1e-4);s+=k*textureLod(tA,v,0.);w+=k;}s/=w;gl_FragColor=${f};}`;
+  this.m4=this.M(pose('vec4(textureLod(tB,vU,0.).rgb*s.a+s.rgb,1.)'));this.m3=this.M(pose('s'),
    {transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.SrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor})}
- liberer(){for(const k of['m1','m2','m3'])if(this[k]){this[k].dispose();this[k]=null}for(const k of['a','b'])if(this[k]){this[k].dispose();this[k]=null}this.k=''}
+ liberer(){for(const k of['m1','m2','m3','m4'])if(this[k]){this[k].dispose();this[k]=null}for(const k of['a','b'])if(this[k]){this[k].dispose();this[k]=null}this.k=''}
  // ce que contient l'air : l'heure, la saison et le temps qu'il fait
  regler(){const j=this.ph.sc.jd,e=j.he.e,m=j.met,te=j.he.te==null?.5:j.he.te,h=j.he.hh,ma=e.di[0]<0,A=this.u.uAi.value,pl=m?m.pl:0,ne=m?m.ne:0,br=m?m.br:0;
   // la nappe du matin : elle naît dans la nuit, couvre l'étang à l'aube et se dissipe quand le soleil monte
   const b=Math.max(0,1-Math.abs(h-1)/9)*(ma||h<-3?1:.35),hu=.7+.6*te;
   A.set((.00006*hu+.00026*b)*(1+.5*(e.k||0))+.0006*pl+.0004*ne+.0030*br,.0030*b*hu*(1-.7*ne)+.0045*br+.0012*pl,9+16*br,.00026);
   const lk=this.ph.look,ki=e.ki*lk.k*(1-Math.min(1,e.la));this.u.uSi.value.copy(e.cl).multiplyScalar(ki);this.u.uAm.value.setRGB(...e.de)}
- // t : les images où le poser
- passe(L){const ph=this.ph,sc=ph.sc,j=sc.jd,p=j.pay,e=j.he.e;if(!e||!p||!p.pret||!j.G.visible||sc.vk==='vitrine')return;if(this.p!==p)this.preparer(p);
+ // h : la lueur, où l'on pose l'air ; I : l'image, d'après B (sinon posé sur I même). Rend faux s'il n'y a pas d'air ici
+ passe(h0,I,B){const ph=this.ph,sc=ph.sc,j=sc.jd,p=j.pay,e=j.he.e;if(!e||!p||!p.pret||!j.G.visible||sc.vk==='vitrine')return false;if(this.p!==p)this.preparer(p);
   const w=Math.ceil(ph.W/(ph.W>1500?5:4)),h=Math.ceil(ph.H/(ph.W>1500?5:4));if(!this.a||this.a.width!==w||this.a.height!==h){for(const k of['a','b']){if(this[k])this[k].dispose();this[k]=ph.cible(w,h)}this.k=''}
-  const mv=ph.et!==1,k=[ph.vu,j.lu,ph.u.uM.value.w,ph.et,sc.kid].join();this.u.uTa.value.set(1/w,1/h);
+  const mv=!ph.et||ph.et===3,k=[ph.vu,j.lu,ph.u.uM.value.w,mv,sc.kid].join();this.u.uTa.value.set(1/w,1/h);
   if(k!==this.k||mv||++this.i%(this.u.uAi.value.y>1e-5?6:40)===0){this.k=k;this.regler();ph.passe(this.m1,this.a);this.u.tA.value=this.a.texture;ph.passe(this.m2,this.b)}
-  this.u.tA.value=this.b.texture;for(const t of L)ph.passe(this.m3,t)}
+  this.u.tA.value=this.b.texture;if(h0)ph.passe(this.m3,h0);if(B){this.u.tB.value=B.texture;ph.passe(this.m4,I)}else ph.passe(this.m3,I);return true}
 }

@@ -23,12 +23,14 @@ class Photo{
   this.ok=true;this.xt=x.has('EXT_disjoint_timer_query_webgl2')?x.get('EXT_disjoint_timer_query_webgl2'):null;this.niv=0;this.tm=[];this.tr=[];const V=v=>({value:v}),n=()=>V(null);
   this.fs=new T.Scene;this.fc=new T.OrthographicCamera(-1,1,1,-1,0,1);const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));this.q=new T.Mesh(g);this.q.frustumCulled=false;this.fs.add(this.q);
   const vs='varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',M=(u,f,o={})=>new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:f,depthTest:false,depthWrite:false,toneMapped:false,...o});
-  const u=this.u={tV:n(),tZ:n(),tR:n(),tK:n(),tP:n(),tQ:n(),tJ:n(),tD:n(),tH:n(),uI:V(new T.Matrix4),uM:V(new T.Vector4),uPx:V(new T.Vector2),uBg:V(new T.Color),uFl:V(0),uRay:V(new T.Vector2),tG:n(),tL:n(),tC:n(),uTx:V(new T.Vector2),uNF:V(new T.Vector2(1,100)),uAvO:V(new T.Matrix4),tW:n(),tY:n(),uJ:V(new T.Vector2),uNet:V(.05),uEx:V(1),uKid:V(0),tM:sc.jd.u.tM,uMa:sc.jd.u.uMa,uMb:sc.jd.u.uMb,uMt:sc.jd.u.uMt,uNr:V(24),uSc:V(new T.Vector2(1,1)),uLk:V(new T.Vector2(1.3,1.16))};this.look={ex:2.75,co:1.6,sa:1.2,k:1.35,a:.5,f:.4};
+  const u=this.u={tV:n(),tZ:n(),tR:n(),tK:n(),tP:n(),tQ:n(),tJ:n(),tD:n(),tH:n(),uI:V(new T.Matrix4),uM:V(new T.Vector4),uPx:V(new T.Vector2),uBg:V(new T.Color),uFl:V(0),uRay:V(new T.Vector2),tG:n(),tL:n(),tC:n(),uTx:V(new T.Vector2),uNF:V(new T.Vector2(1,100)),uAvO:V(new T.Matrix4),uZn:V(new T.Vector4(-1,-1,2,2)),tW:n(),tY:n(),uJ:V(new T.Vector2),uNet:V(.05),uEx:V(1),uKid:V(0),tM:sc.jd.u.tM,uMa:sc.jd.u.uMa,uMb:sc.jd.u.uMb,uMt:sc.jd.u.uMt,uNr:V(24),uSc:V(new T.Vector2(1,1)),uLk:V(new T.Vector2(1.3,1.16))};this.look={ex:2.75,co:1.6,sa:1.2,k:1.35,a:.5,f:.4};
   // la scène telle qu'elle doit être affichée. uM : x photo ou direct, y avancement, z différence en cours, w jardin présent
   const scene=Jardin.glsl.replace('varying vec3 vWP;','')+`varying vec2 vU;uniform sampler2D tV,tZ,tR,tK,tP,tQ,tJ,tD;uniform mat4 uI;uniform vec4 uM;uniform vec2 uPx,uSc;uniform vec3 uBg;uniform float uFl;uniform vec2 uRay;uniform sampler2D tG,tL,tC;uniform vec2 uTx,uNF;float loin(float z){return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}
 uniform mat4 uAvO;uniform sampler2D tW,tY;uniform vec2 uJ;uniform float uNet;
 float pf(vec2 v){return textureLod(tD,v+uJ,0.).r;}
-uniform float uNr;
+uniform float uNr;uniform vec4 uZn;
+// l'image directe n'est redessinée qu'autour des pierres qui bougent ; partout ailleurs, elle est restée celle du jour de la photo
+vec4 vive(vec2 e){return e.x>=uZn.x&&e.y>=uZn.y&&e.x<=uZn.z&&e.y<=uZn.w?textureLod(tV,e,0.):textureLod(tZ,e,0.);}
 const vec3 LU=vec3(.3,.6,.1);
 float ecart(vec3 a,vec3 z){return smoothstep(.05,.16,length(a-z)/(dot(a+z,LU)*.7+.03));}
 void base(vec2 v,out vec4 R,out vec3 K){R=mix(textureLod(tP,v,0.),textureLod(tR,v,0.)*uSc.x,uM.y);K=mix(textureLod(tQ,v,0.).rgb,textureLod(tK,v,0.).rgb*uSc.y,uM.y);}
@@ -52,12 +54,12 @@ void etat(vec2 v,out vec4 R,out vec3 K){if(uM.z>1.5){R=textureLod(tW,v,0.);
   // un film reconstruit est toujours un peu doux : on lui rend son mordant, sans jamais sortir des couleurs voisines
   vec3 n=textureLod(tW,v+vec2(0.,uPx.y),0.).rgb,b=textureLod(tW,v-vec2(0.,uPx.y),0.).rgb,e=textureLod(tW,v+vec2(uPx.x,0.),0.).rgb,o=textureLod(tW,v-vec2(uPx.x,0.),0.).rgb,lo=min(R.rgb,min(min(n,b),min(e,o))),hi=max(R.rgb,max(max(n,b),max(e,o)));
   float q=sqrt(clamp(min(dot(lo,LU),.8)/max(dot(hi,LU),1e-3),0.,1.))*uNet;R.rgb=clamp((R.rgb-(n+b+e+o)*q)/(1.-4.*q),lo*.92,hi*1.04);K=R.rgb*clamp(textureLod(tY,v+uJ,0.).a,0.,1.);R.rgb-=K;return;}base(v,R,K);
- if(uM.z>.5){vec4 V=textureLod(tV,v,0.),Z=textureLod(tZ,v,0.),D=V-Z;float k=dot(K,LU),q=clamp(k/(k+dot(R.rgb,LU)+1e-4),0.,1.);
+ if(uM.z>.5){vec4 V=vive(v),Z=textureLod(tZ,v,0.),D=V-Z;float k=dot(K,LU),q=clamp(k/(k+dot(R.rgb,LU)+1e-4),0.,1.);
   // là où une pierre vient d'arriver ou de partir, on ne retouche pas l'ancienne photo : on prend l'image directe,
   // à la clarté du bois voisin et avec le même partage entre soleil et ombre. Sinon le contour de l'ancienne pierre resterait imprimé
-  float m=0.;for(int i=0;i<17;i++){float r=i==0?0.:i<9?3.2:9.,w=float(i)*.7854+(i<9?0.:.39);vec2 e=v+uPx*r*vec2(cos(w),sin(w));vec3 z=textureLod(tZ,e,0.).rgb;m=max(m,ecart(textureLod(tV,e,0.).rgb,z)*(i<9?1.:.45));}
+  float m=0.;for(int i=0;i<17;i++){float r=i==0?0.:i<9?3.2:9.,w=float(i)*.7854+(i<9?0.:.39);vec2 e=v+uPx*r*vec2(cos(w),sin(w));vec3 z=textureLod(tZ,e,0.).rgb;m=max(m,ecart(vive(e).rgb,z)*(i<9?1.:.45));}
   R+=vec4(D.rgb*(1.-q),D.a);K+=D.rgb*q;
-  if(m>.003){float s=1e-5;vec3 g=vec3(1e-4),h=g,r=vec3(1e-6),cv=V.rgb/(dot(V.rgb,vec3(1.))+1e-3);float al=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)*6.283;for(int i=0;i<16;i++){float w=float(i)*2.39996+al;vec2 e=v+uRay*(1.3+float(i)*.11)*vec2(cos(w),sin(w));vec3 z=textureLod(tZ,e,0.).rgb,a=textureLod(tV,e,0.).rgb;vec4 R1;vec3 K1;base(e,R1,K1);
+  if(m>.003){float s=1e-5;vec3 g=vec3(1e-4),h=g,r=vec3(1e-6),cv=V.rgb/(dot(V.rgb,vec3(1.))+1e-3);float al=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)*6.283;for(int i=0;i<16;i++){float w=float(i)*2.39996+al;vec2 e=v+uRay*(1.3+float(i)*.11)*vec2(cos(w),sin(w));vec3 z=textureLod(tZ,e,0.).rgb,a=vive(e).rgb;vec4 R1;vec3 K1;base(e,R1,K1);
     float p=1.-smoothstep(.0,.35,ecart(a,z)),b;p*=1.002-smoothstep(.02,.09,distance(z/(dot(z,vec3(1.))+1e-3),cv));b=p*min(dot(z,LU),dot(V.rgb,LU)*1.6);g+=p*(R1.rgb+K1);h+=p*z;r+=b*R1.rgb;s+=b;}
    g=clamp((g+V.rgb*.05)/(h+V.rgb*.05),.82,1.22);r/=s;vec3 N=V.rgb*g,A=min(N,r);R=mix(R,vec4(A,V.a),m);K=mix(K,N-A,m);}}
  R=max(R,vec4(0.));K=max(K,vec3(0.));}
@@ -164,7 +166,7 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
   else if(e===this.ef||this.et===1||this.et===2||this.et===3&&!this.appris)return;
   this.ef=e;for(const k of['V','Z','Y'])this.oter(k);const w=s.x*e,h=s.y*e;this.V=this.cible(w,h,{s:w*h>1.7e6?2:4,p:1})}
  oter(k){const t=this[k];if(t){if(t.depthTexture)t.depthTexture.dispose();t.dispose();this[k]=null}}
- jeter(){this.oublier();for(const k of['O','V','h','I','Z','Y','P','Q','T','F','R','K','J','Je'])this.oter(k)}
+ jeter(){this.oublier();for(const k of['O','V','h','I','Z','Y','P','Q','T','F','R','K','J','Je','Ib'])this.oter(k)}
  // la lumière apprise sort de la photo en cours avant qu'on ne la quitte
  apprendre(){if(this.et===3&&this.appris)return;if(this.et===2||this.et===3&&this.touche){this.et=2;this.figer();this.et=3;this.y=0;this.su=0}this.unis();this.u.uM.value.z=0;if(!this.su)this.passe(this.mG,this.G);
   // et la photo devient la première image du mouvement
@@ -243,9 +245,24 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
  // la caméra seule a bougé : la lumière de la photo suit
  bouger(){const c=this.sc.cam,v=[...c.matrixWorld.elements,...c.projectionMatrix.elements].join();if(v===this.vu&&this.et)return;this.vu=v;if(!this.et){/* sans photo, les vues s'ajoutent quand même d'une image à l'autre : c'est ce qui lisse les bords */if(!this.permis&&this.nT){this.tb=performance.now();this.nd=0;return}return this.direct()}this.suivre(1)}
  suivre(oeil){if(!this.et)return this.direct();if(!oeil){this.nM=0;this.part=0;this.perime=1}if(this.et!==3){this.touche=this.et===2;this.et=3;this.appris=0;this.sc.r.shadowMap.needsUpdate=true}this.tb=performance.now()}
+ /* Pendant qu'une pierre tombe, seul change le petit rectangle où elle passe, avec son ombre : on ne redessine que lui.
+    Sur un téléphone, c'est ce qui fait que la pierre part sous le doigt, et non un instant après */
+ zone(z){this.zn=z;this.znL=0;if(!this.u)return;const u=this.u.uZn.value;if(!z){u.set(-1,-1,2,2);return}const V=this.V,a=1/V.width,b=1/V.height;u.set(z[0]+a,z[1]+b,z[2]-a,z[3]-b)}
+ // limite un dessin à la zone ; k : marge en points, pour ce que le raccord avec la photo retouche tout autour
+ borner(t,k=0){const z=this.zn;if(!z)return 0;const w=t.width,h=t.height,x=Math.max(0,Math.floor(z[0]*w)-k),y=Math.max(0,Math.floor(z[1]*h)-k);t.scissorTest=true;t.scissor.set(x,y,Math.min(w,Math.ceil(z[2]*w)+k)-x,Math.min(h,Math.ceil(z[3]*h)+k)-y);return 1}
+ // L : les pierres en mouvement ; rien : tout a pu changer
+ zoner(L){const sc=this.sc,V=this.V;if(!L||!L.length||!V||!this.permis||this.et!==1&&!(this.et===2&&this.zn)||sc.ailleurs){this.zone(null);return}
+  const c=sc.cam,p=new THREE.Vector3,d=sc.jd.u.uDi.value,l=Math.hypot(d.x,d.y),B=sc.BW/2,H=sc.BH/2,n=sc.n,z=this.et===2?this.zn.slice():[1,1,0,0],bas=this.znL&&this.et===2;let ok=1;
+  const pt=(x,y,w)=>{p.set(x,y,w).applyMatrix4(c.matrixWorldInverse);if(p.z>-c.near)ok=0;p.applyMatrix4(c.projectionMatrix);const a=p.x*.5+.5,b=p.y*.5+.5;z[0]=Math.min(z[0],a);z[1]=Math.min(z[1],b);z[2]=Math.max(z[2],a);z[3]=Math.max(z[3],b)},
+   boite=(x,y,w,r,h)=>{for(let i=0;i<8;i++)pt(x+(i&1?r:-r),y+(i&2?h:0),w+(i&4?r:-r))};
+  for(const q of L){const i=q.i<0?q.y*n+q.x:q.i,[X,Z]=sc.pos(i%n,i/n|0),h=q.out?3.2:1.7;boite(X,sc.lev,Z,1.15,h);
+   // l'ombre court sur le bois, puis, si le soleil est bas, sur les flancs et la natte
+   for(let k=1;k<6;k++){const e=h*k/5,x=X+d.x*e,w=Z+d.y*e,r=.8+.35*l;boite(x,sc.lev,w,r,0);if(Math.abs(x)+r>B||Math.abs(w)+r>H){const s=e+sc.lev+2.1;boite(X+d.x*s,-2.1,Z+d.y*s,r,0);boite(x,-2.1,w,r,sc.lev+2.1)}}}
+  const a=4/V.width,b=4/V.height;z[0]=Math.max(0,z[0]-a);z[1]=Math.max(0,z[1]-b);z[2]=Math.min(1,z[2]+a);z[3]=Math.min(1,z[3]+b);
+  if(!ok||z[2]<=z[0]||z[3]<=z[1]||(z[2]-z[0])*(z[3]-z[1])>.6){this.zone(null);return}this.zone(z);this.znL=bas?1:0}
  // seules des pierres ont changé : la photo reste, on y ajoute la différence
  // (la carte de lumière reste juste partout, sauf sur le dessus du goban)
- pierres(prises){/* la carte n'est à refaire que là où la pierre est tombée */this.part=this.u.uMa.value&&!this.perime?Math.max(prises?2:1,this.part||0):0;this.nM=this.tard=0;if(this.ok&&this.u.uMa.value)this.u.uMa.value=.7;this.su=0;this.et=this.et===3?3:this.et?2:0;this.tb=performance.now();this.vieux=1;this.nd=0}
+ pierres(prises){if(prises&&this.zn)this.znL=1;/* la carte n'est à refaire que là où la pierre est tombée */this.part=this.u.uMa.value&&!this.perime?Math.max(prises?2:1,this.part||0):0;this.nM=this.tard=0;if(this.ok&&this.u.uMa.value)this.u.uMa.value=.7;this.su=0;this.et=this.et===3?3:this.et?2:0;this.tb=performance.now();this.vieux=1;this.nd=0}
  regler(v){v=!!v;if(v===this.on)return;this.on=v;if(v)this.lent=0;else this.liberer();this.essais=0;this.direct();this.sc.dirty()}
  get pose(){return this.et===1&&this.n<Photo.CYCLES*5}
  get prete(){return!this.permis||this.et===3||this.et===1&&this.n>=40&&this.y>.98}
@@ -259,7 +276,7 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
   if(!this.G||this.G.width!==this.V.width||this.G.height!==this.V.height){for(const k of['G','L'])if(this[k])this[k].dispose();this.G=this.cible(this.V.width,this.V.height,{m:1});this.L=this.cible(this.V.width,this.V.height)}
   this.reperer();this.plein=this.su=0;/* la nouvelle photo est encore vide : tant qu'elle n'a rien, rien d'elle ne doit se voir, même si une pierre tombe à cet instant */this.y=0;
   this.effacer(this.R);this.effacer(this.K);this.et=1;this.raf=0;this.n=this.nR=this.nK=0;this.t0=performance.now();this.dec=this.hors()}
- figer(){this.unis();const m=this.mB,q=m.uniforms.uQ;q.value=0;this.passe(m,this.T);q.value=1;this.passe(m,this.F);this.copie(this.T,this.P);this.copie(this.F,this.Q);this.copie(this.V,this.Z)}
+ figer(){this.unis();const m=this.mB,q=m.uniforms.uQ;q.value=0;this.passe(m,this.T);q.value=1;this.passe(m,this.F);this.copie(this.T,this.P);this.copie(this.F,this.Q);this.borner(this.Z);this.copie(this.V,this.Z);this.Z.scissorTest=false;this.zone(null)}
  // d'où cette photo est prise, et à quelle distance se trouve chaque point
  reperer(){const c=this.sc.cam,u=this.u;u.uAvO.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);u.tD.value=this.V.depthTexture;u.uI.value.multiplyMatrices(c.matrixWorld,c.projectionMatrixInverse);this.passe(this.mL,this.L)}
  copie(a,b){const m=this.mC.uniforms;m.tS.value=a.texture;m.uK.value=0;this.passe(this.mC,b)}
@@ -331,20 +348,24 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
   A=b(901,256),B=b(902,151),R=[b(903,171),b(904,163),b(905,179)];for(let i=0;i<S*S;i++){for(let k=0;k<3;k++)D[i*4+k]=R[k][i]*255;D[i*4+3]=Math.max(0,Math.min(255,127.5+255*((A[i]-.5)*.42+(B[i]-.5)*.62)))}
   const t=new THREE.DataTexture(D,S,S);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t}
  // une image à l'écran
- tirer(){const sc=this.sc,r=sc.r,t=performance.now(),an=sc.an.length>0;this.taille();
+ tirer(){const sc=this.sc,r=sc.r,t=performance.now(),an=sc.an.length>0;let neuf=0;this.taille();
   // la première photo d'un genre de vue prépare ses effets : on montre alors l'image directe sans attendre
   const j=sc.jd,vue=(j.G.visible?1:0)+(j.D.visible?2:0)+(sc.kid?4:0)+(sc.n>13?8:0),vus=this.vus||(this.vus=new Set);if(this.et===1&&this.n>=40)vus.add(vue);
   if(this.voile&&(an||!this.permis||!vus.has(vue))){this.voile=0;this.tb=Math.min(this.tb,t-Photo.REPRISE+30)}
   if(!this.et){if(!this.voile){this.lampe(0);if(this.permis){this.nT=0;this.u.uJ.value.set(0,0);this.rendre(this.V,0)}else{this.rendre(this.V,0,this.trembler());this.temporel();/* image directe au repos : une vingtaine de vues décalées la rendent aussi nette qu'une photo */const c=!an&&t-this.tb>Photo.REPRISE;if(!c){this.nd=0;this.plusTard(Photo.REPRISE-(t-this.tb)+20)}else if((this.nd=(this.nd||0)+1)<24)this.plusTard(0)}}if(this.permis&&!an){if(this.voile||t-this.tb>Photo.REPRISE)this.commencer();else this.plusTard(Photo.REPRISE-(t-this.tb)+20)}}
   else if(this.et===3){const fin=!an&&t-this.tb>Photo.REPRISE;/* l'affinage a laissé les ombres d'une autre lampe. On les refait ici, goban présent, et pas à la fin de l'affinage : le décor, dessiné juste après, les aurait calculées sans lui */if(this.raf)r.shadowMap.needsUpdate=true;this.apprendre();this.lampe(0,0,1);if(fin)this.u.uJ.value.set(0,0);/* les ombres de contact peintes, sous le bloc et sous les pierres, ne servent que tant que la carte n'existe pas */const om=sc.ombreSol,mp=this.u.uMa.value;this.nue(mp?2:0);const io=sc.io.visible;if(om)om.visible=!mp;sc.io.visible=io&&mp<.9;this.rendre(this.V,1,fin?sc.cam:this.trembler());if(om)om.visible=true;sc.io.visible=io;this.nue(0);this.lampe(0);this.temporel();this.raf=fin?0:this.affiner();if(this.raf)this.plusTard(0);this.dec=this.hors();this.tj=0;if(!an){if(fin)this.commencer();else this.plusTard(Photo.REPRISE-(t-this.tb)+20)}}
-  else if(this.et===2){this.u.uJ.value.set(0,0);if(this.vieux){this.vieux=0;r.shadowMap.needsUpdate=true;this.lampe(0,0,1);this.rendre(this.V,1);this.lampe(0);this.reperer()}if(!an){if(t-this.tb>Photo.PAUSE)this.commencer();else this.plusTard(Photo.PAUSE-(t-this.tb)+20)}}
+  else if(this.et===2){this.u.uJ.value.set(0,0);/* les prisonniers rejoignent le couvercle quand les pierres prises ont fini de s'envoler : on redessine alors tout */if(this.znL&&!an){this.zone(null);this.vieux=1}if(this.vieux){this.vieux=0;neuf=1;r.shadowMap.needsUpdate=true;this.lampe(0,0,1);this.borner(this.V);this.rendre(this.V,1);this.V.scissorTest=false;this.lampe(0);this.borner(this.L);this.reperer();this.L.scissorTest=false}if(!an){if(t-this.tb>Photo.PAUSE)this.commencer();else this.plusTard(Photo.PAUSE-(t-this.tb)+20)}}
   const N=Photo.CYCLES*5;let fini=true;
   if(this.et===1&&this.n<N){fini=false;/* un doigt sur l'écran : la photo se tait, la carte graphique est libre au moment où la pierre tombe */if(sc.doigt){this.tp=0;return this.plusTard(60)}this.rythme(t);if(!this.et)return sc.dirty();for(let k=0;k<this.pp;k++){this.poser();if(this.n%5===0&&k>=this.pp-5)break}if(this.n%5){sc.dirty();return}}
   if(this.voile){if(this.voile===1)this.voile=t;if(this.net)this.cacher(1);if(this.et===1&&this.n<40&&t-this.voile<Photo.VOILE)return sc.dirty();this.voile=0;this.plein=this.et===1&&this.n>=10?1:0;/* le fond est flou dès la première image, il ne le devient pas sous les yeux */if(this.et===1)this.fl=1}
   if((this.et===1||this.et===3)&&this.dec&&(t-(this.tj||0)>(sc.vif?12:30)||!this.J)){this.tj=t;const g=sc.vk==='jardin'||sc.vk==='seance'||sc.vk==='estampe'||sc.vk==='vitrine'?1:.5,k=Math.max(.42,this.ej*this.dj*g),w=this.W*k|0;if(!this.J||this.J.width!==w){if(this.J){this.J.depthTexture.dispose();this.J.dispose()}this.J=this.cible(w,this.H*k,{s:4,p:1});this.oter('Je');this.Je=this.cible(w,this.H*k,{m:1});this.vuJ=''}this.u.tD.value=this.V.depthTexture;if(this.jardin()!==0){
    // vue immobile : le décor se moyenne sur quelques images. Une feuille plus fine qu'un point de l'écran ne clignote plus, elle bouge
    const m=this.mE,fixe=this.et===1&&this.vuJ===this.vu;m.uniforms.tS.value=this.J.texture;m.blendAlpha=fixe?sc.vif?.15:.3:1;this.vuJ=this.et===3?'':this.vu;this.passe(m,this.Je)}}
-  this.unis();this.passe(this.mI,this.h);this.passe(this.mI,this.I);if(this.avecAir)(this.air||(this.air=new Air(this))).passe([this.h,this.I]);if(sc.jd.vol.la)sc.jd.vol.passe(this);if(sc.jd.flo&&sc.jd.flo.la)sc.jd.flo.passe(this);const o=sc.pou.o.visible,f=this.mF.uniforms;f.tI.value=this.I.texture;f.uPR.value=r.getPixelRatio();f.uFin.value=this.finesse();const ov=this.surcouche();if(ov)this.reperes();f.tO.value=ov?this.O.texture:null;f.uOv.value=ov?1:0;f.uDp.value=o?1:0;this.passe(this.mF,null);this.net=0;this.cacher(0);
+  this.unis();
+  /* l'image sans l'air ni ce qui y flotte se garde d'une fois sur l'autre : pendant une chute, on n'y retouche que la zone */
+  const gd=this.et===1||this.et===2,cI=[this.vu,this.W,this.H].join(),part=this.et===2&&neuf&&this.zn&&this.Ib&&this.cI===cI;/* la lueur, très floue, attend la fin de la chute */if(!part)this.passe(this.mI,this.h);if(gd&&!this.Ib)this.Ib=this.cible(this.W,this.H);const I=gd?this.Ib:this.I;if(part)this.borner(I,14);this.passe(this.mI,I);I.scissorTest=false;
+  this.cI=gd&&(this.et===2||fini&&this.y>=1&&this.fl>=1)?cI:'';
+  if(!(this.avecAir&&(this.air||(this.air=new Air(this))).passe(part?null:this.h,this.I,gd?I:null))&&gd)this.copie(I,this.I);if(sc.jd.vol.la)sc.jd.vol.passe(this);if(sc.jd.flo&&sc.jd.flo.la)sc.jd.flo.passe(this);const o=sc.pou.o.visible,f=this.mF.uniforms;f.tI.value=this.I.texture;f.uPR.value=r.getPixelRatio();f.uFin.value=this.finesse();const ov=this.surcouche();if(ov)this.reperes();f.tO.value=ov?this.O.texture:null;f.uOv.value=ov?1:0;f.uDp.value=o?1:0;this.passe(this.mF,null);this.net=0;this.cacher(0);
   if(o)this.dessus(1,null);
   if(!fini||this.et===1&&this.y<1)sc.dirty();if(fini&&this.et===1&&!this.fait){this.fait=t;/* la photo est finie : on apprend sa lumière tout de suite, le premier geste n'aura pas à attendre */this.unis();this.passe(this.mG,this.G);this.su=1}if(!fini)this.fait=0}
  surcouche(){const s=this.sc;return s.mk.length>0||s.gh.visible||s.cx.visible}
@@ -356,5 +377,5 @@ void main(){vec3 c=verre(vU);vec3 h=textureLod(tH,vU,1.).rgb*.34+textureLod(tH,v
  plusTard(ms){if(this.att)return;this.att=setTimeout(()=>{this.att=0;this.sc.dirty()},ms)}
  // un appareil lent reçoit une pose plus légère, un appareil très lent garde l'image directe
  rythme(t){if(this.n===0){this.tp=0;this.pas=[];this.pp=Math.min(2,this.pp||2)}else if(t-this.tp<1500){const e=t-this.tp;this.pas.push(e/(this.pp+1.5));/* développer l'image coûte à peu près une passe et demie *//* on monte par paliers tant que l'écran suit, et l'on redescend d'un coup au juste nombre dès qu'il peine */this.pp=e<21?Math.min(10,this.pp+1):e>34?Math.max(1,Math.min(this.pp-1,Math.floor(this.pp*30/e))):this.pp}this.tp=t;if(this.force)return;const p=this.pas;if(p.length===5){const m=[...p].sort((a,b)=>a-b)[2];/* la photo ne se retire que si tout est vraiment bloqué, et elle revient toujours */if(m>650&&this.epo<=.6){this.lent=1;this.direct();this.liberer();this.essais=Math.min(5,(this.essais||0)+1);setTimeout(()=>{this.lent=0;this.sc.dirty()},9e3*this.essais)}else if(m>110&&this.epo>.6){this.epo=this.epo>.8?.75:.55;this.k=''}}}
- liberer(){this.oublier();if(this.air){this.air.liberer();this.air.p=null}for(const k of['Z','Y','P','Q','T','A','U','U2','F','R','K','J','Je','G','L','cT','cZ','cR','cK','cM'])this.oter(k);this.nT=this.nM=this.part=this.tard=0;this.perime=1;this.u.uMa.value=0}
+ liberer(){this.oublier();if(this.air){this.air.liberer();this.air.p=null}for(const k of['Z','Y','P','Q','T','A','U','U2','F','R','K','J','Je','G','L','cT','cZ','cR','cK','cM','Ib'])this.oter(k);this.zone(null);this.nT=this.nM=this.part=this.tard=0;this.perime=1;this.u.uMa.value=0}
 }
