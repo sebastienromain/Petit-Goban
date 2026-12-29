@@ -14,13 +14,13 @@ function GoMaitre(E,Co,Se,kid,niv){
  function groups(b,c){const H=[],S=[];for(let p=0;p<b.S;p++)if(b.c[p]===c){S.push(p);if(!H.includes(b.hd[p]))H.push(b.hd[p])}const u={};for(const h of H)u[h]=h;const f=h=>u[h]===h?h:u[h]=f(u[h]),lb={};for(const h of H)lb[h]=new Set(b.libs(h));
   for(let i=0;i<H.length;i++)for(let j=0;j<i;j++){let k=0;for(const p of lb[H[i]])if(lb[H[j]].has(p)){const x=b.clone();if(!x.legal(p,3-c)){k=2;break}x.play(p,3-c);k+=x.atari(p)?2:1}if(k>1)u[f(H[i])]=f(H[j])}
   const G={};for(const h of H){const g=G[f(h)]=G[f(h)]||{st:[],ch:[],L:new Set,c};g.ch.push(h);g.st.push(...b.chain(h));for(const p of lb[h])g.L.add(p)}return Object.values(G).map(g=>({...g,n:g.st.length,l:g.L.size}))}
- const nomG=(b,g,moi,lx=1)=>(moi?(g.n>1?K('ton groupe',`ton groupe de ${g.n} pierres`):'ta pierre'):g.n>1?K('son groupe',`son groupe de ${g.n} pierres`):'sa pierre')+(lx?' '+lieu(b,g.st[g.st.length>>1]):'');
+ const nomG=(b,g,moi,lx=1)=>{const w=moi?(g.n>1?K('ton groupe',`ton groupe de ${g.n} pierres`):'ta pierre'):g.n>1?K('son groupe',`son groupe de ${g.n} pierres`):'sa pierre',l=lx?lieu(b,g.st[g.st.length>>1]):'';return!l?w:typeof SITUE==='function'?SITUE(w,l):w+' '+l};
  /* ce que change O1 par rapport à O2, vu par c : groupes sauvés ou perdus, puis zones gagnées */
  function effets(b,O1,O2,c){const s=sg(c),R=[],used=new Set;if(!O1||!O2)return R;
   for(const k of[c,3-c])for(const g of groups(b,k)){const a=mean(O1,g.st,s),z=mean(O2,g.st,s),d=a-z;if(Math.abs(d)<.3)continue;let v=0;for(const p of[...g.st,...g.L])if(!used.has(p)){used.add(p);v+=(O1[p]-O2[p])*s}R.push({k:k===c?(d>0?(z<-.05&&a>.25?'sauve':'renforce'):'expose'):d>0?(a>.25&&z<.3?'prend':'affaiblit'):'libere',g,v,d,a,z})}
   const Z=Array(9).fill(0),D={};for(let p=0;p<b.S;p++)if(b.c[p]!==3&&!used.has(p)){const i=zi(b,p),d=(O1[p]-O2[p])*s;Z[i]+=d;if(Math.abs(d)>.25)(D[i]=D[i]||[]).push([p,d])}Z.forEach((v,i)=>{if(Math.abs(v)>1.2)R.push({k:v>0?'zone':'cede',i,v,P:D[i]||[]})});return R.sort((x,y)=>Math.abs(y.v)-Math.abs(x.v))}
  // un chiffre qu'on peut toucher : l'application montre les intersections comptées
- let VL=[];const chif=(z,moi)=>`<button class="vl" data-vl="${VL.push({...z,moi})-1}">${env(z.v)}</button>`;
+ let VL=[];const gain=(a,n,l)=>typeof GAGNE==='function'?GAGNE(a,n,l):`${a} ${n} ${l}.`,chif=(z,moi)=>`<button class="vl" data-vl="${VL.push({...z,moi})-1}">${env(z.v)}</button>`;
  // les principes, dits simplement
  const PROV={
   sauve:[['D’abord sauver, ensuite avancer.'],['Sauver un groupe en danger passe avant tout. Le perdre donnerait des points, et rendrait l’adversaire plus fort autour.','Un groupe qui peut mourir ne garde aucun territoire. Rends-le solide d’abord.']],
@@ -42,7 +42,7 @@ function GoMaitre(E,Co,Se,kid,niv){
   if(best&&!['cap','save','catch'].includes(d.k)){mk=on(best.g.st);q=best.k==='sauve'?`Sans cela, ${G(best.g,true)} risquait de mourir.`:`${cap1(G(best.g,false))} ne pourra plus s’en sortir.`}
   if(m.own&&m.own[p]*s<-.35&&d.k!=='cap')q=moi?K('Ta pierre sera peut-être prise, mais c’est un piège !','Cette pierre sera sans doute prise, et c’est voulu : pendant qu’il la prend, tu gagnes davantage à côté.'):K('C’est un piège : sa pierre est un appât.','Sa pierre est un appât : si tu la prends, il gagne davantage à côté.');
   const R=[cap1(d.f)+'.',q];if(o.mot)R.push(mot(d));
-  if(!kid()&&!o.court){const z=ef.find(e=>e.k==='zone'&&e.v>1.5);if(z)R.push(`${moi?pick(['Tu y gagnes','Ce coup te rapporte'],p):'Il y gagne'} ${chif(z,moi)} ${LI[z.i]}.`)}
+  if(!kid()&&!o.court){const z=ef.find(e=>e.k==='zone'&&e.v>1.5);if(z)R.push(gain(moi?pick(['Tu y gagnes','Ce coup te rapporte'],p):'Il y gagne',chif(z,moi),LI[z.i]))}
   return{d,ef,R:R.filter(Boolean),mk,best}}
  const uv=(A,Z,c)=>Z?L(A,c)-L(Z,c):null; // valeur du tour, en points
  const statut=(b,A,Z,c)=>{const s=sg(c);const f=k=>groups(b,k).map(g=>{const q=k===c?1:-1;return{...g,a:mean(A.own,g.st,s)*q,z:Z?mean(Z.own,g.st,s)*q:null}});return{mine:f(c),opp:f(3-c)}};
@@ -61,7 +61,7 @@ function GoMaitre(E,Co,Se,kid,niv){
     if(perte>lim&&t.p){faute=1;const e=effets(b0,h.own,t.own,c).filter(e=>e.v>1)[0];
      B.push(bu([`<b>${K('Il s’est trompé !',perte>lim*2?'Son coup est une grosse erreur.':'Il pouvait faire mieux.')}</b>`,K('Il aurait dû jouer en A. Profites-en !',`Il aurait dû jouer en A, ${lieu(b0,t.p)}. Son erreur te donne ${env(perte)}.`),K('',!e?'':e.k==='prend'||e.k==='affaiblit'?`Regarde ${nomG(b0,e.g,false)} : ${ille(e.g)} est devenu${e_(e.g)} plus fragile.`:e.k==='sauve'||e.k==='renforce'?`Grâce à cela, ${nomG(b0,e.g,true)} respire mieux.`:e.i!=null?`C’est ${LI[e.i]} que tu peux en profiter.`:'')],[lab(t.p,'A')]))}}
    if(N&&Lc&&!kid()&&!faute){const e=effets(b,A.own,N.own,O).filter(e=>e.v>1.5&&!(e.g&&e.g.n===1&&e.g.st[0]===Lc)),q=e.find(q=>q.g),z=e.find(q=>q.i!=null),t=q&&({sauve:`Grâce à ce coup, ${nomG(b,q.g,false)} est sauvé${e_(q.g)}.`,renforce:`Grâce à ce coup, ${nomG(b,q.g,false)} est plus solide.`,prend:`Ce coup met ${nomG(b,q.g,true)} en grand danger.`,affaiblit:`Ce coup rend ${nomG(b,q.g,true)} plus fragile.`})[q.k];
-    if(t||z)B.push(bu(['<b>Voici ce que cela change.</b>',t,z?`${t?'Il gagne aussi':'Il gagne'} ${chif(z,false)} ${LI[z.i]}.`:''],q?on(q.g.st):[]))}
+    if(t||z)B.push(bu(['<b>Voici ce que cela change.</b>',t,z?gain(t?'Il gagne aussi':'Il gagne',chif(z,false),LI[z.i]):''],q?on(q.g.st):[]))}
    if(Lc&&best&&best.p&&!TH.length){const R=b.n>9?4:2,lo=C.find(m=>m.p&&near(b,m.p,Lc)<=R),fa=C.find(m=>m.p&&near(b,m.p,Lc)>R&&m.n>1),d=lo&&fa?(lo.lead-fa.lead)*s:null,ici=lo===best;
     B.push(bu([`<b>${K('Faut-il lui répondre ?','Dois-tu répondre à ce coup ?')}</b>`,rien?K('Non, tout est calme.','Non. Il ne reste presque plus rien à gagner sur le goban.'):ici?(d!=null&&d<1&&!kid()?`C’est toi qui choisis : jouer près de sa pierre, ou aller ${lieu(b,fa.p)}. Les deux se valent.`:K('Oui, joue près de sa pierre.',`Oui, joue près de sa pierre.${d!=null&&d>1.5?` Si tu pars ailleurs, tu perds ${env(d)}.`:''} ${pick(['Cherche le point qui le gêne le plus.','Demande-toi où il rejouerait ici : c’est souvent là que tu dois jouer.'],v)}`)):K('Non, tu n’es pas obligé ! Il y a mieux à faire ailleurs.',`Non, il ne menace rien de grave. Le coup le plus utile est ${lieu(b,best.p)}. ${une('tenuki','Ne pas répondre et jouer ailleurs, cela s’appelle un tenuki.')}`)]))}
    P.rep=B}
