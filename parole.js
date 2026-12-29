@@ -2,7 +2,7 @@
    « tu » quand c'est l'élève qui joue, « il » quand c'est l'adversaire : jamais « il » pour parler du coup lui-même.
    dit(b,p,c,moi) rend {k: idée tactique, n: nom de la forme, f: ce que fait le joueur (« tu sautes une intersection »), q: pourquoi, une phrase, m: le mot de métier, à dire une seule fois}. */
 function GoParole(Co){
- const line=(b,x,y)=>Math.min(x,y,b.n-1-x,b.n-1-y)+1,une=(n,p='pierre')=>n>1?n+' '+p+'s':'une '+p,cap1=t=>t[0].toUpperCase()+t.slice(1);
+ const line=(b,x,y)=>Math.min(x,y,b.n-1-x,b.n-1-y)+1,une=(n,w='pierre|pierres')=>n>1?n+' '+(typeof PLU==='function'?PLU(n,w):w.split('|')[n>1?1:0]):'une '+w.split('|')[0],cap1=t=>t[0].toUpperCase()+t.slice(1);
  // l'ouverture : ce qui se passe dans un coin (13 × 13 et 19 × 19)
  function coin(b,p,c){if(b.n<13)return null;const h=b.n>>1,[X,Y]=b.xy(p),qx=X<h?0:X>h?1:-1,qy=Y<h?0:Y>h?1:-1,l=line(b,X,Y),far=b.n===19?7:6;if(qx<0||qy<0||l<2||l>5)return null;const cx=qx?b.n-1-X:X,cy=qy?b.n-1-Y:Y;let M=0,O=0;
   for(let y=0;y<far;y++)for(let x=0;x<far;x++){const q=b.pt(qx?b.n-1-x:x,qy?b.n-1-y:y);if(b.c[q]===c)M++;else if(b.c[q]===3-c)O++}

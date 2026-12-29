@@ -1,6 +1,6 @@
 /* node test-duel.js : le protocole des parties à distance, sur un réseau simulé qui retarde, double et mélange les fiches */
 const E=require('./engine.js')();const fs=require('fs');const GoDuel=new Function('E','k','h',fs.readFileSync(__dirname+'/duel.js','utf8')+';return GoDuel(E,k,h)');
-const G=GoDuel(E,h=>h?.5:7.5,(n,h)=>[[2,2],[n-3,n-3],[2,n-3],[n-3,2]].slice(0,h));let ok=0,ko=0;const V=(b,m)=>{b?ok++:(ko++,console.log('ERREUR',m))};
+const G=GoDuel(E,require('./regles.js').komi,(n,h)=>[[2,2],[n-3,n-3],[2,n-3],[n-3,2]].slice(0,h));let ok=0,ko=0;const V=(b,m)=>{b?ok++:(ko++,console.log('ERREUR',m))};
 const base=(o={})=>({...G.Duel.neuve({n:9,g:'aire',h:0,c:1,id:'a',nm:'A'}),...o});
 V(G.valide(base()),'neuve');for(const[m,o]of[['coup occupé',{mv:'0a0a'}],['hors goban',{mv:'2a'.replace('2a','zy')}],['taille',{n:6}],['epoque',{ep:-1}],['epoque nan',{ep:'1'}],['mv nombre',{mv:12}],['impair',{mv:'0a1'}],['trois passes',{mv:'zzzzzz'}],['handicap',{h:1}],['trop long',{mv:'zz'.repeat(900)}]])V(G.valide(base(o))===null,m);
 V(G.valide(null)===null&&G.valide('x')===null&&G.valide([])===null,'déchets');V(G.valide(base({nn:['<b>\u202ex'+'y'.repeat(99),'']})).nn[0].length<=16,'nom borné');V(!/\u202e/.test(G.valide(base({nn:['a\u202eb','']})).nn[0]),'nom nettoyé');
@@ -17,4 +17,7 @@ for(let essai=0;essai<200;essai++){const D={},Q=[];const mk=(id,o)=>{D[id]=new G
 {const D={},mk=(id,o)=>{D[id]=new G.Duel({id,nm:id,...o,pub:f=>{for(const k in D)if(k!==id)D[k].recoit(JSON.parse(JSON.stringify(f)))},maj(){}});D[id].publie()};mk('a',{hote:1,st:G.Duel.neuve({n:9,g:'aire',h:0,c:1,id:'a',nm:'A'})});mk('b',{});D.a.publie();D.b.publie();D.a.coup(40);D.b.coup(41);D.a.coup(42);
  // refuser une demande ne bloque pas la suivante, même sur la même position
  for(let i=0;i<3;i++){D.a.demande('undo');V(D.b.demandee,'demande '+i);D.b.refuse();V(!D.a.dem&&!D.b.demandee,'refus '+i)}D.a.demande('undo');D.b.accepte();V(D.a.st.mv.length===4&&D.b.st.mv===D.a.st.mv,'reprise après refus')}
+// la règle de comptage voyage avec la partie
+for(const[r,h,k]of[['fr',0,7.5],['cn',2,2.5],['us',3,2.5],['jp',0,6.5],['kr',4,.5]]){const q=G.Duel.neuve({n:9,g:'aire',h,c:1,id:'a',nm:'A',rg:r});V(q.r===r&&q.komi===k,'règle '+r);const v=G.valide(JSON.parse(JSON.stringify({...q,komi:99})));V(v&&v.r===r&&v.komi===k,'règle reçue '+r)}
+{const q=G.Duel.neuve({n:9,g:'aire',h:0,c:1,id:'a',nm:'A'});V(q.r==='fr','règle par défaut');V(!G.valide({...q,r:'xx'}),'règle inconnue');const a={...q};delete a.r;V(G.valide(a).r==='fr','ancienne partie sans règle')}
 console.log(ok,'vérifications',ko,'erreur(s)');process.exit(ko?1:0);

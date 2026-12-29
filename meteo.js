@@ -19,7 +19,7 @@ const Meteo={cle:'petitgoban.meteo',d:{mode:'saison'},sur:null,
  rond:v=>Math.round(v*10)/10,
  position(){return new Promise((ok,ko)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok(p.coords),()=>ko(Error('position')),{maximumAge:18e5,timeout:15e3}):ko(Error('position')))},
  async ici(){const p=await this.position();Object.assign(this.d,{la:this.rond(p.latitude),lo:this.rond(p.longitude),nom:'',mode:'ici',r:null,t:0});await this.relever();this.dire()},
- async ville(n){const q=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(n)}&count=1&language=fr`,{credentials:'omit',referrerPolicy:'no-referrer'});if(!q.ok)throw Error('service');const v=((await q.json()).results||[])[0];if(!v)throw Error('ville');Object.assign(this.d,{la:this.rond(v.latitude),lo:this.rond(v.longitude),nom:v.name,mode:'ici',r:null,t:0});await this.relever();this.dire()},
+ async ville(n){const q=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(n)}&count=1&language=${LANGUE.slice(0,2)}`,{credentials:'omit',referrerPolicy:'no-referrer'});if(!q.ok)throw Error('service');const v=((await q.json()).results||[])[0];if(!v)throw Error('ville');Object.assign(this.d,{la:this.rond(v.latitude),lo:this.rond(v.longitude),nom:v.name,mode:'ici',r:null,t:0});await this.relever();this.dire()},
  regler(m){this.d.mode=m;this.garder();this.dire()},
  dire(){this.garder();if(this.sur)this.sur()},
  // relu toutes les demi-heures, quand la page est sous les yeux

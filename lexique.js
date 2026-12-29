@@ -77,7 +77,8 @@ const LEXIQUE=[
 {k:'suicide',r:'suicides?',t:['Le coup interdit','Suicide'],n:5,d:'...../..O../.O+O./..O..',x:['Noir ne peut pas jouer sur le point rouge : sa pierre n’aurait pas d’air du tout !','Jouer là où sa propre pierre n’aurait aucune liberté. C’est interdit, sauf si le coup capture : il libère alors de l’air.']}
 ];
 // découpe un texte : rend [[morceau, clé ou null], …] ; vus = clés déjà liées, qui ne le sont pas deux fois
-const LEX_RE=new RegExp('(?<![\\p{L}])(?:'+LEXIQUE.map(w=>'('+w.r+')').join('|')+')(?![\\p{L}])','giu');
+// chinois et japonais n'ont pas d'espaces entre les mots ; en coréen, les particules se collent après
+const LEX_L=typeof LANGUE==='string'?LANGUE.slice(0,2):'fr',LEX_RE=new RegExp((/zh|ja/.test(LEX_L)?'':'(?<![\\p{L}])')+'(?:'+LEXIQUE.map(w=>'('+w.r+')').join('|')+')'+(/zh|ja|ko/.test(LEX_L)?'':'(?![\\p{L}])'),'giu');
 function lexDecoupe(t,vus){const R=[];let i=0,m;LEX_RE.lastIndex=0;while(m=LEX_RE.exec(t)){const k=LEXIQUE[m.slice(1).findIndex(q=>q!==undefined)].k;if(vus.has(k))continue;vus.add(k);if(m.index>i)R.push([t.slice(i,m.index),null]);R.push([m[0],k]);i=m.index+m[0].length}
  if(!R.length)return null;if(i<t.length)R.push([t.slice(i),null]);return R}
 // diagramme d'un mot : pierres de départ, coups, repères
